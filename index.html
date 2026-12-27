@@ -4,152 +4,273 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MK Social Network</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f0f2f5;font-family:Arial,sans-serif;color:#202124}
-header{background:#1877f2;color:white;padding:14px 5%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
-.logo{font-size:23px;font-weight:bold}
-button{border:0;border-radius:7px;padding:10px 15px;background:#1877f2;color:white;cursor:pointer}
-header button{background:white;color:#1877f2}
-.layout{max-width:1100px;margin:20px auto;display:grid;grid-template-columns:210px 1fr;gap:18px;padding:0 12px}
-.card{background:white;padding:16px;border-radius:12px;margin-bottom:15px;box-shadow:0 1px 4px #ddd}
-nav button{display:block;width:100%;text-align:left;background:white;color:#222;margin:5px 0}
-nav button:hover{background:#e7f0ff}
-textarea,input{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin:7px 0;font-size:15px}
-textarea{height:90px}
-.post{line-height:1.6;white-space:pre-wrap}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.actions button{background:#e7f0ff;color:#1877f2}
-.page{display:none}
-.page.active{display:block}
-.muted{color:#777;font-size:13px}
-.avatar{width:38px;height:38px;border-radius:50%;background:#dce8ff;display:inline-flex;align-items:center;justify-content:center;font-weight:bold;color:#1877f2;margin-right:8px}
-h2{margin-top:0}
-@media(max-width:650px){.layout{grid-template-columns:1fr}nav{display:grid;grid-template-columns:repeat(3,1fr)}nav button{text-align:center;padding:9px 3px;font-size:12px}.logo{font-size:19px}}
+body{margin:0;background:#f0f2f5;font-family:Arial,sans-serif;color:#222}
+header{background:#1877f2;color:white;padding:15px;display:flex;justify-content:space-between;align-items:center}
+header h2{margin:0;font-size:21px}
+main{max-width:700px;margin:20px auto;padding:10px}
+.card{background:white;padding:16px;border-radius:10px;margin-bottom:15px;box-shadow:0 1px 4px #ccc}
+input,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:7px;font-size:16px}
+button{background:#1877f2;color:white;border:0;padding:11px 16px;border-radius:7px;margin:4px;cursor:pointer}
+.gray{background:#555}
+.post{white-space:pre-wrap;line-height:1.5}
+.small{color:#777;font-size:13px}
+#app{display:none}
 </style>
 </head>
 <body>
 <header>
-<div class="logo">MK Social Network</div>
-<button onclick="toggleLanguage()" id="lang">اردو</button>
+<h2>MK Social Network</h2>
+<button class="gray" onclick="toggleLanguage()">اردو / English</button>
 </header>
 
-<div class="layout">
-<nav class="card">
-<button onclick="showPage('home')" data-en="🏠 Home" data-ur="🏠 ہوم">🏠 Home</button>
-<button onclick="showPage('profile')" data-en="👤 Profile" data-ur="👤 پروفائل">👤 Profile</button>
-<button onclick="showPage('friends')" data-en="👥 Friends" data-ur="👥 دوست">👥 Friends</button>
-<button onclick="showPage('messages')" data-en="💬 Messages" data-ur="💬 پیغامات">💬 Messages</button>
-<button onclick="showPage('notifications')" data-en="🔔 Notifications" data-ur="🔔 نوٹیفکیشن">🔔 Notifications</button>
-<button onclick="showPage('groups')" data-en="👨‍👩‍👧 Groups" data-ur="👨‍👩‍👧 گروپس">👨‍👩‍👧 Groups</button>
-<button onclick="showPage('search')" data-en="🔎 Search" data-ur="🔎 تلاش">🔎 Search</button>
-<button onclick="showPage('login')" data-en="🔐 Login / Sign Up" data-ur="🔐 لاگ اِن / اکاؤنٹ">🔐 Login / Sign Up</button>
-</nav>
-
 <main>
-<section id="home" class="page active">
-<div class="card">
-<h2 data-en="What's on your mind?" data-ur="آپ کے ذہن میں کیا ہے؟">What's on your mind?</h2>
-<textarea id="postText" placeholder="Write something..."></textarea>
-<button onclick="addPost()" data-en="Publish Post" data-ur="پوسٹ کریں">Publish Post</button>
-</div>
-<div id="feed">
-<div class="card post">
-<strong><span class="avatar">MK</span> MK Social Network</strong>
-<p>Welcome to MK Social Network! Connect with friends and share your moments.</p>
-<div class="actions"><button onclick="like(this)">👍 Like</button><button onclick="comment(this)">💬 Comment</button><button onclick="sharePost()">↗ Share</button></div>
-</div>
-</div>
-</section>
-
-<section id="profile" class="page">
-<div class="card">
-<h2 data-en="My Profile" data-ur="میرا پروفائل">My Profile</h2>
-<div class="avatar">MK</div>
-<input id="userName" placeholder="Your name">
-<textarea id="bio" placeholder="About me"></textarea>
-<button onclick="saveProfile()" data-en="Save Profile" data-ur="محفوظ کریں">Save Profile</button>
-<p id="profileResult"></p>
-</div>
-</section>
-
-<section id="friends" class="page">
-<div class="card"><h2>Friends & Followers</h2><p>Find people, connect and follow them.</p><input placeholder="Search people"><button onclick="alert('People search will be connected to the database in the next stage.')">Find Friends</button></div>
-</section>
-
-<section id="messages" class="page">
-<div class="card"><h2>Messages</h2><p>Private conversations with your friends.</p><input placeholder="Friend's name"><textarea placeholder="Write a message"></textarea><button onclick="alert('Messaging requires the next database setup.')">Send Message</button></div>
-</section>
-
-<section id="notifications" class="page">
-<div class="card"><h2>Notifications</h2><p>You will see likes, comments, and friend requests here.</p></div>
-</section>
-
-<section id="groups" class="page">
-<div class="card"><h2>Groups</h2><input placeholder="Group name"><button onclick="alert('Groups will be activated in the next stage.')">Create Group</button></div>
-</section>
-
-<section id="search" class="page">
-<div class="card"><h2>Search</h2><input id="searchBox" placeholder="Search posts"><button onclick="searchPosts()">Search</button><div id="searchResult"></div></div>
-</section>
-
-<section id="login" class="page">
-<div class="card">
-<h2>Login / Sign Up</h2>
+<section id="auth" class="card">
+<h3 id="welcome">Welcome to MK Social Network</h3>
 <input id="email" type="email" placeholder="Email address">
 <input id="password" type="password" placeholder="Password">
-<button onclick="alert('Real account registration will be connected securely in the next stage.')">Create Account</button>
-<button onclick="alert('Login will be connected securely in the next stage.')">Login</button>
-</div>
+<input id="username" placeholder="Username (for sign up)">
+<button onclick="signUp()">Sign Up</button>
+<button onclick="signIn()">Login</button>
+<p id="authMessage"></p>
 </section>
-</main>
+
+<section id="app">
+<div class="card">
+<h3 id="profileName">My Profile</h3>
+<button onclick="signOut()" class="gray">Logout</button>
 </div>
 
+<div class="card">
+<h3>Create a Post</h3>
+<textarea id="postContent" rows="4" placeholder="What's on your mind?"></textarea>
+<button onclick="createPost()">Publish Post</button>
+</div>
+
+<h3>News Feed</h3>
+<div id="feed">Loading posts...</div>
+</section>
+</main>
+
 <script>
-let urdu=false;
-function showPage(id){
-document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-document.getElementById(id).classList.add('active');
-}
+const SUPABASE_URL = "https://hwakwbupzzojfftlxapa.supabase.co";
+const SUPABASE_KEY = "sb_publishable_yniH1jgldjt9RV12sWsXmw_5NNBxA04";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let currentUser = null;
+let urdu = false;
+
 function toggleLanguage(){
-urdu=!urdu;
-document.documentElement.lang=urdu?'ur':'en';
-document.documentElement.dir=urdu?'rtl':'ltr';
-document.querySelectorAll('[data-en]').forEach(el=>el.textContent=urdu?el.dataset.ur:el.dataset.en);
-document.getElementById('lang').textContent=urdu?'English':'اردو';
+ urdu = !urdu;
+ document.getElementById("welcome").textContent = urdu ? "ایم کے سوشل نیٹ ورک میں خوش آمدید" : "Welcome to MK Social Network";
+ document.getElementById("postContent").placeholder = urdu ? "آپ کے ذہن میں کیا ہے؟" : "What's on your mind?";
 }
-function addPost(){
-let box=document.getElementById('postText');
-let value=box.value.trim();
-if(!value)return;
-let card=document.createElement('div');
-card.className='card post';
-let p=document.createElement('p');
-p.textContent=value;
-let name=document.createElement('strong');
-name.textContent=document.getElementById('userName').value||'MK Member';
-let actions=document.createElement('div');
-actions.className='actions';
-actions.innerHTML='<button onclick="like(this)">👍 Like</button><button onclick="comment(this)">💬 Comment</button><button onclick="sharePost()">↗ Share</button>';
-card.append(name,p,actions);
-document.getElementById('feed').prepend(card);
-box.value='';
+
+async function signUp(){
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+ const username = document.getElementById("username").value.trim();
+
+ if(!email || !password || !username){
+  alert("Please enter email, password and username.");
+  return;
+ }
+
+ const {error} = await db.auth.signUp({
+  email,
+  password,
+  options:{data:{username}}
+ });
+
+ document.getElementById("authMessage").textContent =
+ error ? error.message : "Account created. Check your email if confirmation is required.";
 }
-function like(btn){btn.textContent=btn.textContent.includes('Liked')?'👍 Like':'👍 Liked';}
-function comment(btn){
-let value=prompt('Write your comment');
-if(value){let p=document.createElement('p');p.textContent='💬 '+value;btn.parentElement.parentElement.append(p);}
+
+async function signIn(){
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+
+ const {error} = await db.auth.signInWithPassword({email,password});
+
+ if(error){
+  document.getElementById("authMessage").textContent = error.message;
+  return;
+ }
+
+ await checkUser();
 }
-function sharePost(){alert('Post link sharing will be connected in the next stage.');}
-function saveProfile(){
-document.getElementById('profileResult').textContent='Profile saved on this page.';
+
+async function signOut(){
+ await db.auth.signOut();
+ currentUser = null;
+ document.getElementById("app").style.display = "none";
+ document.getElementById("auth").style.display = "block";
 }
-function searchPosts(){
-let q=document.getElementById('searchBox').value.toLowerCase();
-let posts=[...document.querySelectorAll('#feed .post')];
-let found=posts.filter(p=>p.innerText.toLowerCase().includes(q));
-document.getElementById('searchResult').textContent=found.length+' matching posts found.';
+
+async function checkUser(){
+ const {data,error} = await db.auth.getUser();
+ if(error || !data.user){
+  currentUser = null;
+  document.getElementById("auth").style.display = "block";
+  document.getElementById("app").style.display = "none";
+  return;
+ }
+
+ currentUser = data.user;
+
+ const username = currentUser.user_metadata.username || currentUser.email.split("@")[0];
+
+ await db.from("profiles").upsert({
+  id:currentUser.id,
+  username:username,
+  full_name:username
+ },{onConflict:"id"});
+
+ document.getElementById("auth").style.display = "none";
+ document.getElementById("app").style.display = "block";
+ document.getElementById("profileName").textContent = username;
+ await loadPosts();
 }
+
+async function createPost(){
+ if(!currentUser) return alert("Please login first.");
+
+ const content = document.getElementById("postContent").value.trim();
+ if(!content) return alert("Write something first.");
+
+ const {error} = await db.from("posts").insert({
+  id:crypto.randomUUID(),
+  user_id:currentUser.id,
+  content:content
+ });
+
+ if(error){
+  alert(error.message);
+  return;
+ }
+
+ document.getElementById("postContent").value = "";
+ await loadPosts();
+}
+
+async function loadPosts(){
+ const feed = document.getElementById("feed");
+ feed.textContent = "Loading posts...";
+
+ const {data:posts,error} = await db.from("posts").select("*");
+
+ if(error){
+  feed.textContent = error.message;
+  return;
+ }
+
+ feed.innerHTML = "";
+
+ if(!posts || posts.length === 0){
+  feed.textContent = "No posts yet. Be the first to publish!";
+  return;
+ }
+
+ for(const post of posts.reverse()){
+  const {data:profile} = await db.from("profiles")
+   .select("username,full_name")
+   .eq("id",post.user_id)
+   .maybeSingle();
+
+  const {count} = await db.from("likes")
+   .select("*",{count:"exact",head:true})
+   .eq("post_id",post.id);
+
+  const {data:myLike} = await db.from("likes")
+   .select("id")
+   .eq("post_id",post.id)
+   .eq("user_id",currentUser.id)
+   .maybeSingle();
+
+  const {data:comments} = await db.from("comments")
+   .select("content")
+   .eq("post_id",post.id);
+
+  const card = document.createElement("div");
+  card.className = "card";
+
+  const author = document.createElement("b");
+  author.textContent = profile?.full_name || profile?.username || "MK Member";
+
+  const text = document.createElement("p");
+  text.className = "post";
+  text.textContent = post.content;
+
+  const likeButton = document.createElement("button");
+  likeButton.textContent = (myLike ? "Unlike" : "Like") + " (" + (count || 0) + ")";
+  likeButton.onclick = () => toggleLike(post.id,myLike?.id);
+
+  const commentBox = document.createElement("input");
+  commentBox.placeholder = "Write a comment...";
+
+  const commentButton = document.createElement("button");
+  commentButton.textContent = "Comment";
+  commentButton.onclick = () => addComment(post.id,commentBox.value);
+
+  const commentList = document.createElement("div");
+  commentList.className = "small";
+
+  (comments || []).forEach(c => {
+   const p = document.createElement("p");
+   p.textContent = c.content;
+   commentList.appendChild(p);
+  });
+
+  card.append(author,text,likeButton,commentBox,commentButton,commentList);
+  feed.appendChild(card);
+ }
+}
+
+async function toggleLike(postId,likeId){
+ if(likeId){
+  const {error} = await db.from("likes").delete().eq("id",likeId);
+  if(error) return alert(error.message);
+ }else{
+  const {error} = await db.from("likes").insert({
+   post_id:postId,
+   user_id:currentUser.id
+  });
+  if(error) return alert(error.message);
+ }
+ await loadPosts();
+}
+
+async function addComment(postId,content){
+ if(!content.trim()) return;
+
+ const {error} = await db.from("comments").insert({
+  post_id:postId,
+  user_id:currentUser.id,
+  content:content.trim()
+ });
+
+ if(error){
+  alert(error.message);
+  return;
+ }
+
+ await loadPosts();
+}
+
+db.auth.onAuthStateChange((event,session) => {
+ if(event === "SIGNED_IN" && session){
+  setTimeout(checkUser,0);
+ }
+ if(event === "SIGNED_OUT"){
+  currentUser = null;
+  document.getElementById("auth").style.display = "block";
+  document.getElementById("app").style.display = "none";
+ }
+});
+
+checkUser();
 </script>
 </body>
 </html>

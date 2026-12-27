@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,342 +9,446 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f0f2f5;font-family:Arial,sans-serif;color:#222}
-header{background:#1877f2;color:white;padding:15px;display:flex;justify-content:space-between;align-items:center}
-header h2{margin:0;font-size:21px}
-main{max-width:700px;margin:20px auto;padding:10px}
-.card{background:white;padding:16px;border-radius:10px;margin-bottom:15px;box-shadow:0 1px 4px #ccc}
-input,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:7px;font-size:16px}
-button{background:#1877f2;color:white;border:0;padding:11px 16px;border-radius:7px;margin:4px;cursor:pointer}
-.gray{background:#555}
-.post{white-space:pre-wrap;line-height:1.5}
-.small{color:#777;font-size:13px}
-.media{width:100%;max-height:450px;object-fit:contain;border-radius:8px;margin-top:10px}
-#app{display:none}
+header{background:#1877f2;color:white;padding:14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+header h2{margin:0;font-size:20px}
+button{border:0;border-radius:7px;padding:10px 13px;background:#1877f2;color:white;cursor:pointer;margin:3px}
+button.secondary{background:#e4e6eb;color:#222}
+button.danger{background:#d93025}
+input,textarea,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccd0d5;border-radius:7px;font:inherit}
+textarea{min-height:75px;resize:vertical}
+main{max-width:850px;margin:18px auto;padding:0 12px}
+.card{background:white;border-radius:10px;padding:15px;margin-bottom:14px;box-shadow:0 1px 3px #ccc}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}
+.tabs button{flex:1;min-width:90px}
+.hidden{display:none!important}
+.postmedia{width:100%;max-height:500px;object-fit:contain;margin-top:10px;background:#eee}
+.small{font-size:13px;color:#65676b}
+.posthead{display:flex;justify-content:space-between;align-items:center}
+.person{padding:10px;border-bottom:1px solid #eee}
+#status{padding:10px;text-align:center;color:#1877f2}
 </style>
 </head>
 <body>
 <header>
 <h2>MK Social Network</h2>
-<button class="gray" onclick="toggleLanguage()">اردو / English</button>
+<div>
+<button onclick="setLang()" class="secondary">اردو / EN</button>
+<button onclick="logout()" id="logoutBtn" class="hidden">Logout</button>
+</div>
 </header>
 
 <main>
+<div id="status">MK Social Network میں خوش آمدید</div>
+
 <section id="auth" class="card">
-<h3 id="welcome">Welcome to MK Social Network</h3>
+<h3>Login / Create Account</h3>
 <input id="email" type="email" placeholder="Email address">
 <input id="password" type="password" placeholder="Password">
-<input id="username" placeholder="Username (for sign up)">
-<button onclick="signUp()">Sign Up</button>
-<button onclick="signIn()">Login</button>
-<p id="authMessage"></p>
+<input id="fullname" placeholder="Full name (for signup)">
+<input id="username" placeholder="Username (for signup)">
+<button onclick="signup()">Create Account</button>
+<button onclick="login()">Login</button>
+<button class="secondary" onclick="resetPassword()">Forgot password?</button>
 </section>
 
-<section id="app">
+<section id="app" class="hidden">
 <div class="card">
-<h3 id="profileName">My Profile</h3>
-<button onclick="signOut()" class="gray">Logout</button>
+<strong id="welcome"></strong>
+<div class="tabs">
+<button onclick="show('feed')">Home</button>
+<button onclick="show('people')">People</button>
+<button onclick="show('friends')">Friends</button>
+<button onclick="show('messages')">Messages</button>
+<button onclick="show('alerts')">Notifications</button>
+<button onclick="show('groups')">Groups</button>
+<button onclick="show('profile')">Profile</button>
+</div>
 </div>
 
+<div id="feed" class="page">
 <div class="card">
 <h3>Create a Post</h3>
-<textarea id="postContent" rows="4" placeholder="What's on your mind?"></textarea>
-<label for="mediaFile">Add Photo or Video</label>
-<input id="mediaFile" type="file" accept="image/*,video/*">
+<textarea id="postText" placeholder="What's on your mind?"></textarea>
+<input type="file" id="mediaFile" accept="image/*,video/*">
+<select id="privacy">
+<option value="public">Public</option>
+<option value="friends">Friends</option>
+<option value="private">Only me</option>
+</select>
 <button onclick="createPost()">Publish Post</button>
-<p id="postMessage" class="small"></p>
+</div>
+<div id="posts"></div>
 </div>
 
-<h3>News Feed</h3>
-<div id="feed">Loading posts...</div>
+<div id="people" class="page hidden">
+<div class="card">
+<h3>Find People</h3>
+<input id="peopleSearch" placeholder="Search name or username">
+<button onclick="searchPeople()">Search</button>
+<div id="peopleResults"></div>
+</div>
+</div>
+
+<div id="friends" class="page hidden">
+<div class="card"><h3>Friend Requests</h3><div id="requests"></div></div>
+<div class="card"><h3>My Friends</h3><div id="friendList"></div></div>
+<div class="card"><h3>Following</h3><div id="followingList"></div></div>
+</div>
+
+<div id="messages" class="page hidden">
+<div class="card">
+<h3>Private Messages</h3>
+<input id="messageUser" placeholder="Receiver user ID">
+<textarea id="messageText" placeholder="Write a message"></textarea>
+<button onclick="sendMessage()">Send Message</button>
+<button class="secondary" onclick="loadMessages()">Refresh Messages</button>
+<div id="messageList"></div>
+</div>
+</div>
+
+<div id="alerts" class="page hidden">
+<div class="card"><h3>Notifications</h3><div id="notificationList"></div></div>
+</div>
+
+<div id="groups" class="page hidden">
+<div class="card">
+<h3>Create Group</h3>
+<input id="groupName" placeholder="Group name">
+<textarea id="groupDescription" placeholder="Group description"></textarea>
+<button onclick="createGroup()">Create Group</button>
+</div>
+<div id="groupList"></div>
+</div>
+
+<div id="profile" class="page hidden">
+<div class="card">
+<h3>My Profile</h3>
+<input id="profileName" placeholder="Full name">
+<input id="profileUsername" placeholder="Username">
+<textarea id="profileBio" placeholder="About me"></textarea>
+<label>Profile photo</label>
+<input type="file" id="avatarFile" accept="image/*">
+<label>Cover photo</label>
+<input type="file" id="coverFile" accept="image/*">
+<button onclick="saveProfile()">Save Profile</button>
+<div id="profileInfo"></div>
+</div>
+<div class="card">
+<h3>My Posts</h3>
+<div id="myPosts"></div>
+</div>
+</div>
 </section>
 </main>
 
 <script>
-const SUPABASE_URL = "https://hwakwbupzzojfftlxapa.supabase.co";
-const SUPABASE_KEY = "sb_publishable_yniH1jgldjt9RV12sWsXmw_5NNBxA04";
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const SUPABASE_URL="https://hwakwbupzzojfftlxapa.supabase.co";
+const SUPABASE_KEY="sb_publishable_yniH1jgldjt9RV12sWsXmw_5NNBxA04";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let user=null, profile=null, lang="en";
 
-let currentUser = null;
-let urdu = false;
-
-function toggleLanguage(){
- urdu = !urdu;
- document.getElementById("welcome").textContent = urdu ? "ایم کے سوشل نیٹ ورک میں خوش آمدید" : "Welcome to MK Social Network";
- document.getElementById("postContent").placeholder = urdu ? "آپ کے ذہن میں کیا ہے؟" : "What's on your mind?";
+function msg(t){document.getElementById("status").textContent=t}
+function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function show(id){
+ document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ if(id==="feed")loadPosts();
+ if(id==="friends")loadFriends();
+ if(id==="alerts")loadNotifications();
+ if(id==="profile")loadProfile();
+ if(id==="groups")loadGroups();
 }
+function setLang(){lang=lang==="en"?"ur":"en";msg(lang==="ur"?"اردو موڈ منتخب ہے":"English mode selected")}
 
-async function signUp(){
- const email = document.getElementById("email").value.trim();
- const password = document.getElementById("password").value;
- const username = document.getElementById("username").value.trim();
-
- if(!email || !password || !username){
-  alert("Please enter email, password and username.");
-  return;
- }
-
- const {error} = await db.auth.signUp({
-  email,password,options:{data:{username}}
+async function signup(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const full_name=document.getElementById("fullname").value.trim();
+ const username=document.getElementById("username").value.trim();
+ if(!email||!password||!username){msg("Email, password and username are required");return}
+ const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name,username}}});
+ if(error){msg(error.message);return}
+ msg("Account created. Check your email if confirmation is required.");
+ if(data.session)startApp(data.session.user);
+}
+async function login(){
+ const {data,error}=await db.auth.signInWithPassword({
+ email:document.getElementById("email").value.trim(),
+ password:document.getElementById("password").value
  });
-
- document.getElementById("authMessage").textContent =
- error ? error.message : "Account created. Check your email if confirmation is required.";
+ if(error){msg(error.message);return}
+ startApp(data.user);
 }
-
-async function signIn(){
- const email = document.getElementById("email").value.trim();
- const password = document.getElementById("password").value;
-
- const {error} = await db.auth.signInWithPassword({email,password});
-
- if(error){
-  document.getElementById("authMessage").textContent = error.message;
-  return;
- }
- await checkUser();
+async function resetPassword(){
+ const email=document.getElementById("email").value.trim();
+ if(!email){msg("Enter your email first");return}
+ const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin});
+ msg(error?error.message:"Password recovery email requested.");
 }
-
-async function signOut(){
- await db.auth.signOut();
- currentUser = null;
- document.getElementById("app").style.display = "none";
- document.getElementById("auth").style.display = "block";
+async function logout(){await db.auth.signOut();location.reload()}
+async function startApp(u){
+ user=u;
+ document.getElementById("auth").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+ document.getElementById("logoutBtn").classList.remove("hidden");
+ await ensureProfile();
+ document.getElementById("welcome").textContent="Welcome, "+(profile?.full_name||user.email);
+ show("feed");
 }
-
-async function checkUser(){
- const {data} = await db.auth.getUser();
-
- if(!data.user){
-  currentUser = null;
-  document.getElementById("auth").style.display = "block";
-  document.getElementById("app").style.display = "none";
-  return;
- }
-
- currentUser = data.user;
- const username = currentUser.user_metadata.username || currentUser.email.split("@")[0];
-
- const {error:profileError} = await db.from("profiles").upsert({
-  id:currentUser.id,
-  username:username,
-  full_name:username
- },{onConflict:"id"});
-
- if(profileError){
-  document.getElementById("authMessage").textContent = profileError.message;
- }
-
- document.getElementById("auth").style.display = "none";
- document.getElementById("app").style.display = "block";
- document.getElementById("profileName").textContent = username;
- await loadPosts();
+async function ensureProfile(){
+ const {data}=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();
+ if(data){profile=data;return}
+ const name=user.user_metadata?.full_name||user.email.split("@")[0];
+ const username=user.user_metadata?.username||("member"+user.id.slice(0,8));
+ const {data:created,error}=await db.from("profiles").insert({
+ id:user.id,full_name:name,username,bio:""
+ }).select().single();
+ if(error){msg(error.message);return}
+ profile=created;
 }
-
+async function uploadFile(file){
+ if(!file)return null;
+ const ext=file.name.split(".").pop().replace(/[^a-zA-Z0-9]/g,"");
+ const path=user.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
+ const {error}=await db.storage.from("social-media").upload(path,file);
+ if(error)throw error;
+ return db.storage.from("social-media").getPublicUrl(path).data.publicUrl;
+}
 async function createPost(){
- if(!currentUser) return alert("Please login first.");
-
- const content = document.getElementById("postContent").value.trim();
- const fileInput = document.getElementById("mediaFile");
- const file = fileInput.files[0];
- const message = document.getElementById("postMessage");
-
- if(!content && !file) return alert("Write something or select a photo/video.");
-
- message.textContent = "Publishing...";
-
- let mediaUrl = null;
- let mediaType = null;
-
- if(file){
-  const allowed = file.type.startsWith("image/") || file.type.startsWith("video/");
-  if(!allowed){
-   message.textContent = "Please select an image or video.";
-   return;
-  }
-
-  if(file.size > 50 * 1024 * 1024){
-   message.textContent = "File must be smaller than 50 MB.";
-   return;
-  }
-
-  const extension = file.name.split(".").pop();
-  const filePath = currentUser.id + "/" + crypto.randomUUID() + "." + extension;
-
-  const {error:uploadError} = await db.storage
-   .from("social-media")
-   .upload(filePath,file,{contentType:file.type,upsert:false});
-
-  if(uploadError){
-   message.textContent = "Upload error: " + uploadError.message;
-   return;
-  }
-
-  const {data:urlData} = db.storage
-   .from("social-media")
-   .getPublicUrl(filePath);
-
-  mediaUrl = urlData.publicUrl;
-  mediaType = file.type.startsWith("image/") ? "image" : "video";
- }
-
- const {error} = await db.from("posts").insert({
-  id:crypto.randomUUID(),
-  user_id:currentUser.id,
-  content:content,
-  media_url:mediaUrl,
-  media_type:mediaType
- });
-
- if(error){
-  message.textContent = "Post error: " + error.message;
-  return;
- }
-
- document.getElementById("postContent").value = "";
- fileInput.value = "";
- message.textContent = "Post published successfully!";
- await loadPosts();
+ const content=document.getElementById("postText").value.trim();
+ const file=document.getElementById("mediaFile").files[0];
+ if(!content&&!file){msg("Write something or select a photo/video");return}
+ try{
+  msg("Uploading...");
+  const media_url=await uploadFile(file);
+  const media_type=file?(file.type.startsWith("video")?"video":"image"):null;
+  const {error}=await db.from("posts").insert({
+   user_id:user.id,content,media_url,media_type,
+   privacy:document.getElementById("privacy").value
+  });
+  if(error)throw error;
+  document.getElementById("postText").value="";
+  document.getElementById("mediaFile").value="";
+  msg("Post published");
+  loadPosts();
+ }catch(e){msg(e.message)}
 }
-
 async function loadPosts(){
- const feed = document.getElementById("feed");
- feed.textContent = "Loading posts...";
-
- const {data:posts,error} = await db.from("posts").select("*");
-
- if(error){
-  feed.textContent = error.message;
-  return;
+ const box=document.getElementById("posts");box.innerHTML="Loading posts...";
+ const {data:posts,error}=await db.from("posts").select("*").order("created_at",{ascending:false}).limit(60);
+ if(error){box.textContent=error.message;return}
+ box.innerHTML="";
+ for(const p of posts||[]){
+  if(p.privacy==="private"&&p.user_id!==user.id)continue;
+  if(p.privacy==="friends"&&p.user_id!==user.id)continue;
+  const {data:pr}=await db.from("profiles").select("full_name,username").eq("id",p.user_id).maybeSingle();
+  const {count}=await db.from("likes").select("*",{count:"exact",head:true}).eq("post_id",p.id);
+  const {data:mine}=await db.from("likes").select("id").eq("post_id",p.id).eq("user_id",user.id).maybeSingle();
+  const {data:comments}=await db.from("comments").select("*").eq("post_id",p.id).order("created_at");
+  const div=document.createElement("div");div.className="card";
+  let media="";
+  if(p.media_url){
+   media=p.media_type==="video"
+    ?`<video class="postmedia" controls src="${safe(p.media_url)}"></video>`
+    :`<img class="postmedia" src="${safe(p.media_url)}">`;
+  }
+  div.innerHTML=`<div class="posthead"><strong>${safe(pr?.full_name||pr?.username||"Member")}</strong><span class="small">${safe(p.privacy||"public")}</span></div>
+  <p>${safe(p.content)}</p>${media}
+  <div><button onclick="toggleLike('${p.id}',${!!mine})">${mine?"Unlike":"Like"} (${count||0})</button>
+  <button class="secondary" onclick="sharePost('${p.id}')">Share</button>
+  <button class="secondary" onclick="savePost('${p.id}')">Save</button>
+  <button class="secondary" onclick="reportPost('${p.id}')">Report</button>
+  ${p.user_id===user.id?`<button class="danger" onclick="deletePost('${p.id}')">Delete</button>`:`<button class="secondary" onclick="blockUser('${p.user_id}')">Block author</button>`}</div>
+  <div>${(comments||[]).map(c=>`<p class="small">${safe(c.content)}</p>`).join("")}</div>
+  <input id="comment-${p.id}" placeholder="Write a comment">
+  <button onclick="addComment('${p.id}')">Comment</button>`;
+  box.appendChild(div);
  }
-
- feed.innerHTML = "";
-
- if(!posts || posts.length === 0){
-  feed.textContent = "No posts yet. Be the first to publish!";
-  return;
- }
-
- posts.sort((a,b)=>String(b.id).localeCompare(String(a.id)));
-
- for(const post of posts){
-  const {data:profile} = await db.from("profiles")
-   .select("username,full_name")
-   .eq("id",post.user_id)
-   .maybeSingle();
-
-  const {count} = await db.from("likes")
-   .select("*",{count:"exact",head:true})
-   .eq("post_id",post.id);
-
-  const {data:myLike} = await db.from("likes")
-   .select("id")
-   .eq("post_id",post.id)
-   .eq("user_id",currentUser.id)
-   .maybeSingle();
-
-  const {data:comments} = await db.from("comments")
-   .select("content")
-   .eq("post_id",post.id);
-
-  const card = document.createElement("div");
-  card.className = "card";
-
-  const author = document.createElement("b");
-  author.textContent = profile?.full_name || profile?.username || "MK Member";
-  card.appendChild(author);
-
-  if(post.content){
-   const text = document.createElement("p");
-   text.className = "post";
-   text.textContent = post.content;
-   card.appendChild(text);
-  }
-
-  if(post.media_url && post.media_type === "image"){
-   const img = document.createElement("img");
-   img.src = post.media_url;
-   img.className = "media";
-   img.alt = "Post image";
-   card.appendChild(img);
-  }
-
-  if(post.media_url && post.media_type === "video"){
-   const video = document.createElement("video");
-   video.src = post.media_url;
-   video.className = "media";
-   video.controls = true;
-   card.appendChild(video);
-  }
-
-  const likeButton = document.createElement("button");
-  likeButton.textContent = (myLike ? "Unlike" : "Like") + " (" + (count || 0) + ")";
-  likeButton.onclick = () => toggleLike(post.id,myLike?.id);
-  card.appendChild(likeButton);
-
-  const commentBox = document.createElement("input");
-  commentBox.placeholder = "Write a comment...";
-  card.appendChild(commentBox);
-
-  const commentButton = document.createElement("button");
-  commentButton.textContent = "Comment";
-  commentButton.onclick = () => addComment(post.id,commentBox.value);
-  card.appendChild(commentButton);
-
-  const commentList = document.createElement("div");
-  commentList.className = "small";
-  (comments || []).forEach(c=>{
-   const p = document.createElement("p");
-   p.textContent = c.content;
-   commentList.appendChild(p);
-  });
-  card.appendChild(commentList);
-
-  feed.appendChild(card);
+ if(!posts?.length)box.textContent="No posts yet. Create the first post!";
+}
+async function toggleLike(postId,liked){
+ let result;
+ if(liked)result=await db.from("likes").delete().eq("post_id",postId).eq("user_id",user.id);
+ else result=await db.from("likes").insert({post_id:postId,user_id:user.id});
+ if(result.error)msg(result.error.message);else loadPosts();
+}
+async function addComment(postId){
+ const el=document.getElementById("comment-"+postId);
+ const content=el.value.trim();if(!content)return;
+ const {error}=await db.from("comments").insert({post_id:postId,user_id:user.id,content});
+ if(error)msg(error.message);else loadPosts();
+}
+async function deletePost(id){
+ if(!confirm("Delete this post?"))return;
+ const {error}=await db.from("posts").delete().eq("id",id).eq("user_id",user.id);
+ msg(error?error.message:"Post deleted");loadPosts();
+}
+async function sharePost(id){
+ const caption=prompt("Add a message (optional)")||"";
+ const {error}=await db.from("post_shares").insert({post_id:id,user_id:user.id,caption});
+ msg(error?error.message:"Post shared");
+}
+async function savePost(id){
+ const {error}=await db.from("saved_posts").insert({post_id:id,user_id:user.id});
+ msg(error?error.message:"Post saved");
+}
+async function reportPost(id){
+ const reason=prompt("Why are you reporting this post?");
+ if(!reason)return;
+ const {error}=await db.from("post_reports").insert({post_id:id,reporter_id:user.id,reason});
+ msg(error?error.message:"Report submitted");
+}
+async function blockUser(id){
+ if(!confirm("Block this user?"))return;
+ const {error}=await db.from("user_blocks").insert({blocker_id:user.id,blocked_id:id});
+ msg(error?error.message:"User blocked");
+}
+async function searchPeople(){
+ const q=document.getElementById("peopleSearch").value.trim();
+ if(!q)return;
+ const {data,error}=await db.from("profiles").select("id,full_name,username,bio").or(`username.ilike.%${q}%,full_name.ilike.%${q}%`).limit(30);
+ const box=document.getElementById("peopleResults");
+ if(error){box.textContent=error.message;return}
+ box.innerHTML="";
+ for(const p of data||[]){
+  if(p.id===user.id)continue;
+  const d=document.createElement("div");d.className="person";
+  d.innerHTML=`<strong>${safe(p.full_name||p.username)}</strong><p class="small">@${safe(p.username||"")}</p>
+  <button onclick="friendRequest('${p.id}')">Add Friend</button>
+  <button class="secondary" onclick="followUser('${p.id}')">Follow</button>
+  <button class="secondary" onclick="document.getElementById('messageUser').value='${p.id}';show('messages')">Message</button>`;
+  box.appendChild(d);
  }
 }
-
-async function toggleLike(postId,likeId){
- if(likeId){
-  const {error} = await db.from("likes").delete().eq("id",likeId);
-  if(error) return alert(error.message);
- }else{
-  const {error} = await db.from("likes").insert({
-   post_id:postId,
-   user_id:currentUser.id
-  });
-  if(error) return alert(error.message);
- }
- await loadPosts();
+async function friendRequest(id){
+ const {error}=await db.from("friends").insert({user_id:user.id,friend_id:id,status:"pending"});
+ msg(error?error.message:"Friend request sent");
 }
-
-async function addComment(postId,content){
- if(!content.trim()) return;
-
- const {error} = await db.from("comments").insert({
-  post_id:postId,
-  user_id:currentUser.id,
-  content:content.trim()
- });
-
- if(error){
-  alert(error.message);
-  return;
- }
- await loadPosts();
+async function followUser(id){
+ const {error}=await db.from("follows").insert({follower_id:user.id,following_id:id});
+ msg(error?error.message:"Following user");
 }
-
-db.auth.onAuthStateChange((event,session)=>{
- if(event === "SIGNED_IN" && session){
-  setTimeout(checkUser,0);
+async function loadFriends(){
+ const {data,error}=await db.from("friends").select("*").or(`user_id.eq.${user.id},friend_id.eq.${user.id}`);
+ if(error){document.getElementById("requests").textContent=error.message;return}
+ const req=document.getElementById("requests"),list=document.getElementById("friendList");
+ req.innerHTML="";list.innerHTML="";
+ for(const f of data||[]){
+  const other=f.user_id===user.id?f.friend_id:f.user_id;
+  const {data:p}=await db.from("profiles").select("full_name,username").eq("id",other).maybeSingle();
+  const name=safe(p?.full_name||p?.username||other);
+  if(f.status==="pending"&&f.friend_id===user.id){
+   req.innerHTML+=`<div class="person">${name} <button onclick="acceptFriend('${f.id}')">Accept</button><button class="danger" onclick="rejectFriend('${f.id}')">Reject</button></div>`;
+  }else if(f.status==="accepted"){
+   list.innerHTML+=`<div class="person">${name} <button class="secondary" onclick="removeFriend('${f.id}')">Unfriend</button></div>`;
+  }
  }
- if(event === "SIGNED_OUT"){
-  currentUser = null;
-  document.getElementById("auth").style.display = "block";
-  document.getElementById("app").style.display = "none";
+ const {data:following}=await db.from("follows").select("*").eq("follower_id",user.id);
+ const fl=document.getElementById("followingList");fl.innerHTML="";
+ for(const f of following||[])fl.innerHTML+=`<p>${safe(f.following_id)}</p>`;
+}
+async function acceptFriend(id){
+ const {error}=await db.from("friends").update({status:"accepted"}).eq("id",id);
+ msg(error?error.message:"Friend request accepted");loadFriends();
+}
+async function rejectFriend(id){
+ const {error}=await db.from("friends").delete().eq("id",id);
+ msg(error?error.message:"Request rejected");loadFriends();
+}
+async function removeFriend(id){
+ const {error}=await db.from("friends").delete().eq("id",id);
+ msg(error?error.message:"Friend removed");loadFriends();
+}
+async function sendMessage(){
+ const receiver_id=document.getElementById("messageUser").value.trim();
+ const content=document.getElementById("messageText").value.trim();
+ if(!receiver_id||!content){msg("Enter receiver ID and message");return}
+ const {error}=await db.from("messages").insert({sender_id:user.id,receiver_id,content});
+ msg(error?error.message:"Message sent");
+ if(!error){document.getElementById("messageText").value="";loadMessages()}
+}
+async function loadMessages(){
+ const box=document.getElementById("messageList");box.innerHTML="Loading...";
+ const {data,error}=await db.from("messages").select("*").or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`).order("created_at",{ascending:false}).limit(100);
+ if(error){box.textContent=error.message;return}
+ box.innerHTML=(data||[]).map(m=>`<div class="person"><strong>${m.sender_id===user.id?"You":"From "+safe(m.sender_id)}</strong><p>${safe(m.content)}</p><span class="small">${safe(m.created_at||"")}</span></div>`).join("");
+}
+async function loadNotifications(){
+ const {data,error}=await db.from("notifications").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).limit(50);
+ const box=document.getElementById("notificationList");
+ box.innerHTML=error?safe(error.message):(data||[]).map(n=>`<div class="person">${safe(n.content)} <span class="small">${safe(n.created_at||"")}</span></div>`).join("");
+}
+async function createGroup(){
+ const name=document.getElementById("groupName").value.trim();
+ const description=document.getElementById("groupDescription").value.trim();
+ if(!name)return;
+ const {data,error}=await db.from("groups").insert({name,description,owner_id:user.id}).select().single();
+ if(error){msg(error.message);return}
+ const {error:joinError}=await db.from("group_members").insert({group_id:data.id,user_id:user.id});
+ msg(joinError?joinError.message:"Group created");
+ loadGroups();
+}
+async function loadGroups(){
+ const {data,error}=await db.from("groups").select("*").order("created_at",{ascending:false});
+ const box=document.getElementById("groupList");
+ if(error){box.textContent=error.message;return}
+ box.innerHTML="";
+ for(const g of data||[]){
+  const d=document.createElement("div");d.className="card";
+  d.innerHTML=`<strong>${safe(g.name)}</strong><p>${safe(g.description)}</p>
+  <button onclick="joinGroup('${g.id}')">Join Group</button>
+  <input id="grouptext-${g.id}" placeholder="Write in this group">
+  <button onclick="groupPost('${g.id}')">Post</button>
+  <div id="gposts-${g.id}"></div>`;
+  box.appendChild(d);
+  const {data:posts}=await db.from("group_posts").select("*").eq("group_id",g.id).order("created_at",{ascending:false}).limit(20);
+  document.getElementById("gposts-"+g.id).innerHTML=(posts||[]).map(p=>`<p>${safe(p.content)}</p>`).join("");
  }
+}
+async function joinGroup(id){
+ const {error}=await db.from("group_members").insert({group_id:id,user_id:user.id});
+ msg(error?error.message:"Joined group");
+}
+async function groupPost(id){
+ const content=document.getElementById("grouptext-"+id).value.trim();if(!content)return;
+ const {error}=await db.from("group_posts").insert({group_id:id,user_id:user.id,content});
+ msg(error?error.message:"Group post published");loadGroups();
+}
+async function loadProfile(){
+ const {data,error}=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();
+ if(error){msg(error.message);return}
+ profile=data;
+ document.getElementById("profileName").value=data?.full_name||"";
+ document.getElementById("profileUsername").value=data?.username||"";
+ document.getElementById("profileBio").value=data?.bio||"";
+ document.getElementById("profileInfo").innerHTML=
+ (data?.avatar_url?`<img width="90" src="${safe(data.avatar_url)}">`:"")+
+ (data?.cover_url?`<img width="100%" src="${safe(data.cover_url)}">`:"");
+ const {data:posts}=await db.from("posts").select("*").eq("user_id",user.id).order("created_at",{ascending:false});
+ document.getElementById("myPosts").innerHTML=(posts||[]).map(p=>`<div class="person">${safe(p.content)} <button class="danger" onclick="deletePost('${p.id}')">Delete</button></div>`).join("");
+}
+async function saveProfile(){
+ try{
+  const avatar=document.getElementById("avatarFile").files[0];
+  const cover=document.getElementById("coverFile").files[0];
+  const changes={
+   full_name:document.getElementById("profileName").value.trim(),
+   username:document.getElementById("profileUsername").value.trim(),
+   bio:document.getElementById("profileBio").value.trim()
+  };
+  if(avatar)changes.avatar_url=await uploadFile(avatar);
+  if(cover)changes.cover_url=await uploadFile(cover);
+  const {error}=await db.from("profiles").update(changes).eq("id",user.id);
+  msg(error?error.message:"Profile updated");
+  if(!error)loadProfile();
+ }catch(e){msg(e.message)}
+}
+db.auth.getSession().then(({data})=>{
+ if(data.session)startApp(data.session.user);
 });
-
-checkUser();
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_OUT"){location.reload()}
+});
 </script>
 </body>
 </html>

@@ -17,6 +17,7 @@ button{background:#1877f2;color:white;border:0;padding:11px 16px;border-radius:7
 .gray{background:#555}
 .post{white-space:pre-wrap;line-height:1.5}
 .small{color:#777;font-size:13px}
+.media{width:100%;max-height:450px;object-fit:contain;border-radius:8px;margin-top:10px}
 #app{display:none}
 </style>
 </head>
@@ -46,7 +47,10 @@ button{background:#1877f2;color:white;border:0;padding:11px 16px;border-radius:7
 <div class="card">
 <h3>Create a Post</h3>
 <textarea id="postContent" rows="4" placeholder="What's on your mind?"></textarea>
+<label for="mediaFile">Add Photo or Video</label>
+<input id="mediaFile" type="file" accept="image/*,video/*">
 <button onclick="createPost()">Publish Post</button>
+<p id="postMessage" class="small"></p>
 </div>
 
 <h3>News Feed</h3>
@@ -57,8 +61,8 @@ button{background:#1877f2;color:white;border:0;padding:11px 16px;border-radius:7
 <script>
 const SUPABASE_URL = "https://hwakwbupzzojfftlxapa.supabase.co";
 const SUPABASE_KEY = "sb_publishable_yniH1jgldjt9RV12sWsXmw_5NNBxA04";
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentUser = null;
 let urdu = false;
 
@@ -79,9 +83,7 @@ async function signUp(){
  }
 
  const {error} = await db.auth.signUp({
-  email,
-  password,
-  options:{data:{username}}
+  email,password,options:{data:{username}}
  });
 
  document.getElementById("authMessage").textContent =
@@ -98,7 +100,6 @@ async function signIn(){
   document.getElementById("authMessage").textContent = error.message;
   return;
  }
-
  await checkUser();
 }
 
@@ -110,8 +111,9 @@ async function signOut(){
 }
 
 async function checkUser(){
- const {data,error} = await db.auth.getUser();
- if(error || !data.user){
+ const {data} = await db.auth.getUser();
+
+ if(!data.user){
   currentUser = null;
   document.getElementById("auth").style.display = "block";
   document.getElementById("app").style.display = "none";
@@ -119,14 +121,17 @@ async function checkUser(){
  }
 
  currentUser = data.user;
-
  const username = currentUser.user_metadata.username || currentUser.email.split("@")[0];
 
- await db.from("profiles").upsert({
+ const {error:profileError} = await db.from("profiles").upsert({
   id:currentUser.id,
   username:username,
   full_name:username
  },{onConflict:"id"});
+
+ if(profileError){
+  document.getElementById("authMessage").textContent = profileError.message;
+ }
 
  document.getElementById("auth").style.display = "none";
  document.getElementById("app").style.display = "block";
@@ -138,20 +143,65 @@ async function createPost(){
  if(!currentUser) return alert("Please login first.");
 
  const content = document.getElementById("postContent").value.trim();
- if(!content) return alert("Write something first.");
+ const fileInput = document.getElementById("mediaFile");
+ const file = fileInput.files[0];
+ const message = document.getElementById("postMessage");
+
+ if(!content && !file) return alert("Write something or select a photo/video.");
+
+ message.textContent = "Publishing...";
+
+ let mediaUrl = null;
+ let mediaType = null;
+
+ if(file){
+  const allowed = file.type.startsWith("image/") || file.type.startsWith("video/");
+  if(!allowed){
+   message.textContent = "Please select an image or video.";
+   return;
+  }
+
+  if(file.size > 50 * 1024 * 1024){
+   message.textContent = "File must be smaller than 50 MB.";
+   return;
+  }
+
+  const extension = file.name.split(".").pop();
+  const filePath = currentUser.id + "/" + crypto.randomUUID() + "." + extension;
+
+  const {error:uploadError} = await db.storage
+   .from("social-media")
+   .upload(filePath,file,{contentType:file.type,upsert:false});
+
+  if(uploadError){
+   message.textContent = "Upload error: " + uploadError.message;
+   return;
+  }
+
+  const {data:urlData} = db.storage
+   .from("social-media")
+   .getPublicUrl(filePath);
+
+  mediaUrl = urlData.publicUrl;
+  mediaType = file.type.startsWith("image/") ? "image" : "video";
+ }
 
  const {error} = await db.from("posts").insert({
   id:crypto.randomUUID(),
   user_id:currentUser.id,
-  content:content
+  content:content,
+  media_url:mediaUrl,
+  media_type:mediaType
  });
 
  if(error){
-  alert(error.message);
+  message.textContent = "Post error: " + error.message;
   return;
  }
 
  document.getElementById("postContent").value = "";
+ fileInput.value = "";
+ message.textContent = "Post published successfully!";
  await loadPosts();
 }
 
@@ -173,7 +223,9 @@ async function loadPosts(){
   return;
  }
 
- for(const post of posts.reverse()){
+ posts.sort((a,b)=>String(b.id).localeCompare(String(a.id)));
+
+ for(const post of posts){
   const {data:profile} = await db.from("profiles")
    .select("username,full_name")
    .eq("id",post.user_id)
@@ -198,32 +250,54 @@ async function loadPosts(){
 
   const author = document.createElement("b");
   author.textContent = profile?.full_name || profile?.username || "MK Member";
+  card.appendChild(author);
 
-  const text = document.createElement("p");
-  text.className = "post";
-  text.textContent = post.content;
+  if(post.content){
+   const text = document.createElement("p");
+   text.className = "post";
+   text.textContent = post.content;
+   card.appendChild(text);
+  }
+
+  if(post.media_url && post.media_type === "image"){
+   const img = document.createElement("img");
+   img.src = post.media_url;
+   img.className = "media";
+   img.alt = "Post image";
+   card.appendChild(img);
+  }
+
+  if(post.media_url && post.media_type === "video"){
+   const video = document.createElement("video");
+   video.src = post.media_url;
+   video.className = "media";
+   video.controls = true;
+   card.appendChild(video);
+  }
 
   const likeButton = document.createElement("button");
   likeButton.textContent = (myLike ? "Unlike" : "Like") + " (" + (count || 0) + ")";
   likeButton.onclick = () => toggleLike(post.id,myLike?.id);
+  card.appendChild(likeButton);
 
   const commentBox = document.createElement("input");
   commentBox.placeholder = "Write a comment...";
+  card.appendChild(commentBox);
 
   const commentButton = document.createElement("button");
   commentButton.textContent = "Comment";
   commentButton.onclick = () => addComment(post.id,commentBox.value);
+  card.appendChild(commentButton);
 
   const commentList = document.createElement("div");
   commentList.className = "small";
-
-  (comments || []).forEach(c => {
+  (comments || []).forEach(c=>{
    const p = document.createElement("p");
    p.textContent = c.content;
    commentList.appendChild(p);
   });
+  card.appendChild(commentList);
 
-  card.append(author,text,likeButton,commentBox,commentButton,commentList);
   feed.appendChild(card);
  }
 }
@@ -255,11 +329,10 @@ async function addComment(postId,content){
   alert(error.message);
   return;
  }
-
  await loadPosts();
 }
 
-db.auth.onAuthStateChange((event,session) => {
+db.auth.onAuthStateChange((event,session)=>{
  if(event === "SIGNED_IN" && session){
   setTimeout(checkUser,0);
  }

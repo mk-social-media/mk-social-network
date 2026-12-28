@@ -1,29 +1,53 @@
-const CACHE_NAME = "mk-social-v1";
-const FILES = [
-  "./",
-  "./index.html",
-  "./manifest.json",
-  "./icon-192.png",
-  "./icon-512.png"
+const CACHE_NAME = "mk-social-v2";
+
+const APP_SHELL = [
+  "/mk-social-network/",
+  "/mk-social-network/index.html",
+  "/mk-social-network/manifest.json",
+  "/mk-social-network/mk-icon.svg"
 ];
 
 self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(FILES))
+    caches.open(CACHE_NAME)
+      .then(cache => cache.addAll(APP_SHELL))
+      .then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
 self.addEventListener("activate", event => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(
+    caches.keys().then(keys =>
+      Promise.all(
+        keys
+          .filter(key => key !== CACHE_NAME)
+          .map(key => caches.delete(key))
+      )
+    ).then(() => self.clients.claim())
+  );
 });
 
 self.addEventListener("fetch", event => {
-  if (event.request.method === "GET") {
+  if (event.request.method !== "GET") return;
+
+  const url = new URL(event.request.url);
+
+  if (url.origin !== self.location.origin) return;
+
+  if (event.request.mode === "navigate") {
     event.respondWith(
-      caches.match(event.request).then(response => {
-        return response || fetch(event.request);
-      })
+      fetch(event.request).catch(() =>
+        caches.match("/mk-social-network/index.html")
+      )
+    );
+    return;
+  }
+
+  if (url.pathname.startsWith("/mk-social-network/")) {
+    event.respondWith(
+      caches.match(event.request).then(cached =>
+        cached || fetch(event.request)
+      )
     );
   }
 });

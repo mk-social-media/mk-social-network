@@ -6,16 +6,11 @@
 <stop offset="50%" stop-color="#1877f2"/>
 <stop offset="100%" stop-color="#063b9e"/>
 </linearGradient>
-<linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
-<stop offset="0%" stop-color="#ffffff"/>
-<stop offset="100%" stop-color="#cce5ff"/>
-</linearGradient>
 </defs>
 <rect width="512" height="512" rx="115" fill="url(#bg)"/>
-<rect x="22" y="22" width="468" height="468" rx="98" fill="none" stroke="#ffffff" stroke-opacity=".3" stroke-width="4"/>
-<text x="256" y="330" text-anchor="middle" font-family="Arial" font-size="205" font-weight="900" letter-spacing="-15" fill="#001e55" opacity=".4">MK</text>
-<text x="256" y="320" text-anchor="middle" font-family="Arial" font-size="205" font-weight="900" letter-spacing="-15" fill="url(#shine)">MK</text>
-<path d="M150 375 Q256 405 362 375" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
-<circle cx="390" cy="115" r="12" fill="#ffffff"/>
+<rect x="22" y="22" width="468" height="468" rx="98" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="4"/>
+<text x="256" y="320" text-anchor="middle" font-family="Arial,sans-serif" font-size="205" font-weight="900" letter-spacing="-15" fill="#fff">MK</text>
+<path d="M150 375 Q256 405 362 375" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+<circle cx="390" cy="115" r="12" fill="#fff"/>
 </svg>
 ```

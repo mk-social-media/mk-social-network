@@ -3,6 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#1877f2">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href="./mk-icon.svg" type="image/svg+xml">
 <title>MK Social Network</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -1075,6 +1081,14 @@ if(data.session)startApp(data.session.user);
 db.auth.onAuthStateChange((event,session)=>{
 if(event==="SIGNED_OUT")location.reload();
 });
+  if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js")
+      .catch(function (error) {
+        console.error("Service Worker Error:", error);
+      });
+  });
+  }
 </script>
 </body>
 </html>

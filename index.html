@@ -6,7 +6,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MK Social Network</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f0f2f5;font-family:Arial,sans-serif;color:#222}
@@ -34,8 +33,6 @@ main{max-width:850px;margin:18px auto;padding:0 12px}
 .posthead{display:flex;justify-content:space-between;align-items:center}
 .person{padding:10px;border-bottom:1px solid #eee}
 #status{padding:10px;text-align:center;color:#1877f2}
-
-/* Facebook style profile */
 .profile-hero{width:100%;overflow:hidden;text-align:center}
 .profile-cover{display:block;width:100%;height:230px;object-fit:cover;background:linear-gradient(135deg,#1877f2,#8e44ad);border-radius:12px}
 .profile-cover-placeholder{background:linear-gradient(135deg,#1877f2,#8e44ad)}
@@ -46,7 +43,7 @@ main{max-width:850px;margin:18px auto;padding:0 12px}
 .profile-details h2{margin:5px 0;font-size:25px}
 .profile-details p{margin:8px 0;color:#555;white-space:pre-wrap}
 .profile-edit{border-top:1px solid #eee;padding-top:14px;margin-top:8px}
-.profile-edit h3{margin-top:5px}
+.member-post{margin-top:12px}
 @media(max-width:600px){
 .profile-cover{height:180px}
 .profile-avatar{width:115px;height:115px}
@@ -55,7 +52,6 @@ main{max-width:850px;margin:18px auto;padding:0 12px}
 }
 </style>
 </head>
-
 <body>
 <header>
 <h2>MK Social Network</h2>
@@ -150,9 +146,7 @@ main{max-width:850px;margin:18px auto;padding:0 12px}
 
 <div id="profile" class="page hidden">
 <div class="card">
-
 <div id="profileInfo"></div>
-
 <div class="profile-edit">
 <h3>Edit My Profile</h3>
 <input id="profileName" placeholder="Full name">
@@ -165,12 +159,25 @@ main{max-width:850px;margin:18px auto;padding:0 12px}
 <button onclick="saveProfile()">Save Profile</button>
 </div>
 </div>
-
 <div class="card">
 <h3>My Posts</h3>
 <div id="myPosts"></div>
 </div>
 </div>
+
+<!-- Other member profile -->
+<div id="memberProfile" class="page hidden">
+<div class="card">
+<button class="secondary" onclick="show('people')">← Back to People</button>
+<div id="memberProfileInfo"></div>
+<div id="memberProfileActions"></div>
+</div>
+<div class="card">
+<h3>Public Posts</h3>
+<div id="memberPosts"></div>
+</div>
+</div>
+
 </section>
 </main>
 
@@ -179,11 +186,9 @@ const SUPABASE_URL="https://hwakwbupzzojfftlxapa.supabase.co";
 const SUPABASE_KEY="sb_publishable_yniH1jgldjt9RV12sWsXmw_5NNBxA04";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-let user=null,profile=null,lang="en";
+let user=null,profile=null,lang="en",currentMember=null;
 
-function msg(t){
-document.getElementById("status").textContent=t;
-}
+function msg(t){document.getElementById("status").textContent=t}
 
 function safe(v){
 return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -209,16 +214,9 @@ const email=document.getElementById("email").value.trim();
 const password=document.getElementById("password").value;
 const full_name=document.getElementById("fullname").value.trim();
 const username=document.getElementById("username").value.trim();
+if(!email||!password||!username){msg("Email, password and username are required");return}
 
-if(!email||!password||!username){
-msg("Email, password and username are required");
-return;
-}
-
-const {data,error}=await db.auth.signUp({
-email,password,options:{data:{full_name,username}}
-});
-
+const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name,username}}});
 if(error){msg(error.message);return}
 msg("Account created. Check your email if confirmation is required.");
 if(data.session)startApp(data.session.user);
@@ -240,10 +238,7 @@ const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.ori
 msg(error?error.message:"Password recovery email requested.");
 }
 
-async function logout(){
-await db.auth.signOut();
-location.reload();
-}
+async function logout(){await db.auth.signOut();location.reload()}
 
 async function startApp(u){
 user=u;
@@ -280,21 +275,14 @@ async function createPost(){
 const content=document.getElementById("postText").value.trim();
 const file=document.getElementById("mediaFile").files[0];
 if(!content&&!file){msg("Write something or select a photo/video");return}
-
 try{
 msg("Uploading...");
 const media_url=await uploadFile(file);
 const media_type=file?(file.type.startsWith("video")?"video":"image"):null;
-
 const {error}=await db.from("posts").insert({
-id:crypto.randomUUID(),
-user_id:user.id,
-content,
-media_url,
-media_type,
+id:crypto.randomUUID(),user_id:user.id,content,media_url,media_type,
 privacy:document.getElementById("privacy").value
 });
-
 if(error)throw error;
 document.getElementById("postText").value="";
 document.getElementById("mediaFile").value="";
@@ -306,31 +294,23 @@ loadPosts();
 async function loadPosts(){
 const box=document.getElementById("posts");
 box.innerHTML="Loading posts...";
-
 const {data:posts,error}=await db.from("posts").select("*").order("created_at",{ascending:false}).limit(60);
 if(error){box.textContent=error.message;return}
-
 box.innerHTML="";
-
 for(const p of posts||[]){
 if(p.privacy==="private"&&p.user_id!==user.id)continue;
 if(p.privacy==="friends"&&p.user_id!==user.id)continue;
-
 const {data:pr}=await db.from("profiles").select("full_name,username").eq("id",p.user_id).maybeSingle();
 const {count}=await db.from("likes").select("*",{count:"exact",head:true}).eq("post_id",p.id);
 const {data:mine}=await db.from("likes").select("id").eq("post_id",p.id).eq("user_id",user.id).maybeSingle();
 const {data:comments}=await db.from("comments").select("*").eq("post_id",p.id).order("created_at");
-
-const div=document.createElement("div");
-div.className="card";
-
+const div=document.createElement("div");div.className="card";
 let media="";
 if(p.media_url){
 media=p.media_type==="video"
 ?`<video class="postmedia" controls src="${safe(p.media_url)}"></video>`
 :`<img class="postmedia" src="${safe(p.media_url)}">`;
 }
-
 div.innerHTML=`<div class="posthead"><strong>${safe(pr?.full_name||pr?.username||"Member")}</strong><span class="small">${safe(p.privacy||"public")}</span></div>
 <p>${safe(p.content)}</p>${media}
 <div>
@@ -343,10 +323,8 @@ ${p.user_id===user.id?`<button class="danger" onclick="deletePost('${p.id}')">De
 <div>${(comments||[]).map(c=>`<p class="small">${safe(c.content)}</p>`).join("")}</div>
 <input id="comment-${p.id}" placeholder="Write a comment">
 <button onclick="addComment('${p.id}')">Comment</button>`;
-
 box.appendChild(div);
 }
-
 if(!posts?.length)box.textContent="No posts yet. Create the first post!";
 }
 
@@ -354,17 +332,14 @@ async function toggleLike(postId,liked){
 let result;
 if(liked)result=await db.from("likes").delete().eq("post_id",postId).eq("user_id",user.id);
 else result=await db.from("likes").insert({post_id:postId,user_id:user.id});
-if(result.error)msg(result.error.message);
-else loadPosts();
+if(result.error)msg(result.error.message);else loadPosts();
 }
 
 async function addComment(postId){
 const el=document.getElementById("comment-"+postId);
-const content=el.value.trim();
-if(!content)return;
+const content=el.value.trim();if(!content)return;
 const {error}=await db.from("comments").insert({post_id:postId,user_id:user.id,content});
-if(error)msg(error.message);
-else loadPosts();
+if(error)msg(error.message);else loadPosts();
 }
 
 async function deletePost(id){
@@ -398,34 +373,121 @@ const {error}=await db.from("user_blocks").insert({blocker_id:user.id,blocked_id
 msg(error?error.message:"User blocked");
 }
 
+/* Search people */
 async function searchPeople(){
 const q=document.getElementById("peopleSearch").value.trim();
 if(!q)return;
-
-const {data,error}=await db.from("profiles").select("id,full_name,username,bio").or(`username.ilike.%${q}%,full_name.ilike.%${q}%`).limit(30);
+const {data,error}=await db.from("profiles").select("id,full_name,username,bio,avatar_url").or(`username.ilike.%${q}%,full_name.ilike.%${q}%`).limit(30);
 const box=document.getElementById("peopleResults");
-
 if(error){box.textContent=error.message;return}
 box.innerHTML="";
-
 for(const p of data||[]){
 if(p.id===user.id)continue;
-
-const d=document.createElement("div");
-d.className="person";
+const d=document.createElement("div");d.className="person";
 d.innerHTML=`<strong>${safe(p.full_name||p.username)}</strong>
 <p class="small">@${safe(p.username||"")}</p>
+<button onclick="viewMemberProfile('${p.id}')">View Profile</button>
 <button onclick="friendRequest('${p.id}')">Add Friend</button>
 <button class="secondary" onclick="followUser('${p.id}')">Follow</button>
 <button class="secondary" onclick="document.getElementById('messageUser').value='${p.id}';show('messages')">Message</button>`;
-
 box.appendChild(d);
 }
+if(!data?.length)box.textContent="No members found.";
+}
+
+/* Open another member profile */
+async function viewMemberProfile(id){
+if(id===user.id){show("profile");return}
+currentMember=id;
+show("memberProfile");
+const info=document.getElementById("memberProfileInfo");
+const actions=document.getElementById("memberProfileActions");
+const postsBox=document.getElementById("memberPosts");
+info.innerHTML="Loading profile...";
+actions.innerHTML="";
+postsBox.innerHTML="Loading public posts...";
+
+const {data:p,error}=await db.from("profiles")
+.select("id,full_name,username,bio,avatar_url,cover_url")
+.eq("id",id).maybeSingle();
+
+if(error||!p){
+info.textContent=error?.message||"Member not found.";
+postsBox.innerHTML="";
+return;
+}
+
+const cover=p.cover_url
+?`<img class="profile-cover" src="${safe(p.cover_url)}" alt="Cover photo">`
+:`<div class="profile-cover profile-cover-placeholder"></div>`;
+
+const avatar=p.avatar_url
+?`<img class="profile-avatar" src="${safe(p.avatar_url)}" alt="Profile photo">`
+:`<div class="profile-avatar profile-avatar-placeholder">👤</div>`;
+
+info.innerHTML=`<div class="profile-hero">
+${cover}
+<div class="profile-avatar-wrap">${avatar}</div>
+<div class="profile-details">
+<h2>${safe(p.full_name||"MK Member")}</h2>
+<div class="small">@${safe(p.username||"")}</div>
+<p>${safe(p.bio||"")}</p>
+</div>
+</div>`;
+
+const {data:existing}=await db.from("friends").select("id,user_id,friend_id,status")
+.or(`and(user_id.eq.${user.id},friend_id.eq.${id}),and(user_id.eq.${id},friend_id.eq.${user.id})`)
+.limit(1);
+
+const relation=existing?.[0];
+if(relation?.status==="accepted"){
+actions.innerHTML=`<p class="small">You are friends</p>`;
+}else if(relation?.status==="pending"){
+actions.innerHTML=`<p class="small">Friend request pending</p>`;
+}else{
+actions.innerHTML=`<button onclick="friendRequest('${id}')">Add Friend</button>`;
+}
+
+const {data:posts,error:postError}=await db.from("posts")
+.select("*").eq("user_id",id).eq("privacy","public")
+.order("created_at",{ascending:false}).limit(50);
+
+if(postError){postsBox.textContent=postError.message;return}
+postsBox.innerHTML="";
+
+for(const post of posts||[]){
+const d=document.createElement("div");
+d.className="card member-post";
+let media="";
+if(post.media_url){
+media=post.media_type==="video"
+?`<video class="postmedia" controls src="${safe(post.media_url)}"></video>`
+:`<img class="postmedia" src="${safe(post.media_url)}" alt="Post image">`;
+}
+d.innerHTML=`<p>${safe(post.content)}</p>${media}
+<div class="small">${safe(post.created_at||"")}</div>`;
+postsBox.appendChild(d);
+}
+if(!posts?.length)postsBox.textContent="No public posts yet.";
 }
 
 async function friendRequest(id){
+if(id===user.id){msg("You cannot add yourself");return}
+const {data:existing,error:checkError}=await db.from("friends")
+.select("id,status")
+.or(`and(user_id.eq.${user.id},friend_id.eq.${id}),and(user_id.eq.${id},friend_id.eq.${user.id})`)
+.limit(1);
+
+if(checkError){msg(checkError.message);return}
+if(existing?.length){
+msg(existing[0].status==="accepted"?"You are already friends":"A friend request already exists");
+return;
+}
 const {error}=await db.from("friends").insert({user_id:user.id,friend_id:id,status:"pending"});
 msg(error?error.message:"Friend request sent");
+if(!error&&currentMember===id){
+document.getElementById("memberProfileActions").innerHTML='<p class="small">Friend request pending</p>';
+}
 }
 
 async function followUser(id){
@@ -436,17 +498,12 @@ msg(error?error.message:"Following user");
 async function loadFriends(){
 const {data,error}=await db.from("friends").select("*").or(`user_id.eq.${user.id},friend_id.eq.${user.id}`);
 if(error){document.getElementById("requests").textContent=error.message;return}
-
-const req=document.getElementById("requests");
-const list=document.getElementById("friendList");
-req.innerHTML="";
-list.innerHTML="";
-
+const req=document.getElementById("requests"),list=document.getElementById("friendList");
+req.innerHTML="";list.innerHTML="";
 for(const f of data||[]){
 const other=f.user_id===user.id?f.friend_id:f.user_id;
 const {data:p}=await db.from("profiles").select("full_name,username").eq("id",other).maybeSingle();
 const name=safe(p?.full_name||p?.username||other);
-
 if(f.status==="pending"&&f.friend_id===user.id){
 req.innerHTML+=`<div class="person">${name}
 <button onclick="acceptFriend('${f.id}')">Accept</button>
@@ -456,77 +513,59 @@ list.innerHTML+=`<div class="person">${name}
 <button class="secondary" onclick="removeFriend('${f.id}')">Unfriend</button></div>`;
 }
 }
-
 const {data:following}=await db.from("follows").select("*").eq("follower_id",user.id);
-const fl=document.getElementById("followingList");
-fl.innerHTML="";
+const fl=document.getElementById("followingList");fl.innerHTML="";
 for(const f of following||[])fl.innerHTML+=`<p>${safe(f.following_id)}</p>`;
 }
 
 async function acceptFriend(id){
 const {error}=await db.from("friends").update({status:"accepted"}).eq("id",id);
-msg(error?error.message:"Friend request accepted");
-loadFriends();
+msg(error?error.message:"Friend request accepted");loadFriends();
 }
-
 async function rejectFriend(id){
 const {error}=await db.from("friends").delete().eq("id",id);
-msg(error?error.message:"Request rejected");
-loadFriends();
+msg(error?error.message:"Request rejected");loadFriends();
 }
-
 async function removeFriend(id){
 const {error}=await db.from("friends").delete().eq("id",id);
-msg(error?error.message:"Friend removed");
-loadFriends();
+msg(error?error.message:"Friend removed");loadFriends();
 }
 
 async function sendMessage(){
 const receiver_id=document.getElementById("messageUser").value.trim();
 const content=document.getElementById("messageText").value.trim();
-
 if(!receiver_id||!content){msg("Enter receiver ID and message");return}
-
 const {error}=await db.from("messages").insert({sender_id:user.id,receiver_id,content});
 msg(error?error.message:"Message sent");
-
-if(!error){
-document.getElementById("messageText").value="";
-loadMessages();
-}
+if(!error){document.getElementById("messageText").value="";loadMessages()}
 }
 
 async function loadMessages(){
-const box=document.getElementById("messageList");
-box.innerHTML="Loading...";
-
-const {data,error}=await db.from("messages").select("*").or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`).order("created_at",{ascending:false}).limit(100);
-
+const box=document.getElementById("messageList");box.innerHTML="Loading...";
+const {data,error}=await db.from("messages").select("*")
+.or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`)
+.order("created_at",{ascending:false}).limit(100);
 if(error){box.textContent=error.message;return}
-
 box.innerHTML=(data||[]).map(m=>`<div class="person">
 <strong>${m.sender_id===user.id?"You":"From "+safe(m.sender_id)}</strong>
-<p>${safe(m.content)}</p>
-<span class="small">${safe(m.created_at||"")}</span>
+<p>${safe(m.content)}</p><span class="small">${safe(m.created_at||"")}</span>
 </div>`).join("");
 }
 
 async function loadNotifications(){
-const {data,error}=await db.from("notifications").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).limit(50);
+const {data,error}=await db.from("notifications").select("*").eq("user_id",user.id)
+.order("created_at",{ascending:false}).limit(50);
 const box=document.getElementById("notificationList");
-
-box.innerHTML=error?safe(error.message):(data||[]).map(n=>`<div class="person">${safe(n.content)}
-<span class="small">${safe(n.created_at||"")}</span></div>`).join("");
+box.innerHTML=error?safe(error.message):(data||[]).map(n=>`<div class="person">
+${safe(n.content)} <span class="small">${safe(n.created_at||"")}</span></div>`).join("");
 }
 
 async function createGroup(){
 const name=document.getElementById("groupName").value.trim();
 const description=document.getElementById("groupDescription").value.trim();
 if(!name)return;
-
 const {data,error}=await db.from("groups").insert({name,description,owner_id:user.id}).select().single();
 if(error){msg(error.message);return}
-
 const {error:joinError}=await db.from("group_members").insert({group_id:data.id,user_id:user.id});
 msg(joinError?joinError.message:"Group created");
 loadGroups();
@@ -535,25 +574,18 @@ loadGroups();
 async function loadGroups(){
 const {data,error}=await db.from("groups").select("*").order("created_at",{ascending:false});
 const box=document.getElementById("groupList");
-
 if(error){box.textContent=error.message;return}
 box.innerHTML="";
-
 for(const g of data||[]){
-const d=document.createElement("div");
-d.className="card";
-
-d.innerHTML=`<strong>${safe(g.name)}</strong>
-<p>${safe(g.description)}</p>
+const d=document.createElement("div");d.className="card";
+d.innerHTML=`<strong>${safe(g.name)}</strong><p>${safe(g.description)}</p>
 <button onclick="joinGroup('${g.id}')">Join Group</button>
 <input id="grouptext-${g.id}" placeholder="Write in this group">
 <button onclick="groupPost('${g.id}')">Post</button>
 <div id="gposts-${g.id}"></div>`;
-
 box.appendChild(d);
-
-const {data:posts}=await db.from("group_posts").select("*").eq("group_id",g.id).order("created_at",{ascending:false}).limit(20);
-
+const {data:posts}=await db.from("group_posts").select("*").eq("group_id",g.id)
+.order("created_at",{ascending:false}).limit(20);
 document.getElementById("gposts-"+g.id).innerHTML=(posts||[]).map(p=>`<p>${safe(p.content)}</p>`).join("");
 }
 }
@@ -566,20 +598,14 @@ msg(error?error.message:"Joined group");
 async function groupPost(id){
 const content=document.getElementById("grouptext-"+id).value.trim();
 if(!content)return;
-
 const {error}=await db.from("group_posts").insert({group_id:id,user_id:user.id,content});
-msg(error?error.message:"Group post published");
-loadGroups();
+msg(error?error.message:"Group post published");loadGroups();
 }
 
-/* Facebook style profile loading */
 async function loadProfile(){
 const {data,error}=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();
-
 if(error){msg(error.message);return}
-
 profile=data;
-
 document.getElementById("profileName").value=data?.full_name||"";
 document.getElementById("profileUsername").value=data?.username||"";
 document.getElementById("profileBio").value=data?.bio||"";
@@ -587,49 +613,39 @@ document.getElementById("profileBio").value=data?.bio||"";
 const cover=data?.cover_url
 ?`<img class="profile-cover" src="${safe(data.cover_url)}" alt="Cover photo">`
 :`<div class="profile-cover profile-cover-placeholder"></div>`;
-
 const avatar=data?.avatar_url
 ?`<img class="profile-avatar" src="${safe(data.avatar_url)}" alt="Profile photo">`
 :`<div class="profile-avatar profile-avatar-placeholder">👤</div>`;
 
 document.getElementById("profileInfo").innerHTML=`
-<div class="profile-hero">
-${cover}
+<div class="profile-hero">${cover}
 <div class="profile-avatar-wrap">${avatar}</div>
 <div class="profile-details">
 <h2>${safe(data?.full_name||"MK Member")}</h2>
 <div class="small">@${safe(data?.username||"")}</div>
 <p>${safe(data?.bio||"")}</p>
-</div>
-</div>`;
+</div></div>`;
 
-const {data:posts}=await db.from("posts").select("*").eq("user_id",user.id).order("created_at",{ascending:false});
-
+const {data:posts}=await db.from("posts").select("*").eq("user_id",user.id)
+.order("created_at",{ascending:false});
 document.getElementById("myPosts").innerHTML=(posts||[]).map(p=>`
-<div class="person">
-${safe(p.content)}
-<button class="danger" onclick="deletePost('${p.id}')">Delete</button>
-</div>`).join("");
+<div class="person">${safe(p.content)}
+<button class="danger" onclick="deletePost('${p.id}')">Delete</button></div>`).join("");
 }
 
 async function saveProfile(){
 try{
 const avatar=document.getElementById("avatarFile").files[0];
 const cover=document.getElementById("coverFile").files[0];
-
 const changes={
 full_name:document.getElementById("profileName").value.trim(),
 username:document.getElementById("profileUsername").value.trim(),
 bio:document.getElementById("profileBio").value.trim()
 };
-
 if(avatar)changes.avatar_url=await uploadFile(avatar);
 if(cover)changes.cover_url=await uploadFile(cover);
-
 const {error}=await db.from("profiles").update(changes).eq("id",user.id);
-
 msg(error?error.message:"Profile updated");
-
 if(!error){
 document.getElementById("avatarFile").value="";
 document.getElementById("coverFile").value="";
@@ -641,7 +657,6 @@ loadProfile();
 db.auth.getSession().then(({data})=>{
 if(data.session)startApp(data.session.user);
 });
-
 db.auth.onAuthStateChange((event,session)=>{
 if(event==="SIGNED_OUT"){location.reload()}
 });

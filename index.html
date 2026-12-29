@@ -542,6 +542,7 @@ function safe(v){
 return String(v??"").replace(/[&<>"']/g,c=>({
 "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
 }[c]));
+}
 function show(id){
 document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));
 

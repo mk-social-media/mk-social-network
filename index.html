@@ -12,76 +12,242 @@
 <title>MK Social Network</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}
-:root{--blue:#0866ff;--bg:#f0f2f5;--card:#fff;--text:#1c1e21;--muted:#65676b}
-body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
-header{background:#fff;color:var(--blue);padding:12px 4%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20;box-shadow:0 1px 3px #0002}
-header h2{margin:0;font-size:25px;font-weight:800}
-header button{margin:2px}
-button{border:0;border-radius:8px;padding:10px 15px;background:var(--blue);color:#fff;cursor:pointer;font-weight:600}
-button:hover{filter:brightness(.94)}
-button.secondary{background:#e4e6eb;color:#222}
-button.danger{background:#e53935;color:white}
-input,textarea,select{width:100%;padding:12px;margin:7px 0;border:1px solid #ccd0d5;border-radius:9px;font:inherit;background:#fff}
-textarea{min-height:85px;resize:vertical}
-main{max-width:720px;margin:18px auto;padding:0 12px 85px}
-.card{background:var(--card);border-radius:13px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px #00000012}
-#status{padding:9px;text-align:center;color:var(--blue);font-size:13px}
-#app>.card:first-child{padding:10px 14px}
-#welcome{display:block;padding:5px 4px 12px}
-.tabs{display:flex;gap:5px;overflow-x:auto;flex-wrap:nowrap;margin:0}
-.tabs button{flex:1;min-width:78px;background:#fff;color:#65676b;border-radius:9px;padding:12px 7px;box-shadow:none;border-bottom:3px solid transparent}
-.tabs button:hover{background:#f0f2f5;color:var(--blue)}
-.tabs button:nth-child(1)::before{content:"🏠 "}
-.tabs button:nth-child(2)::before{content:"🔍 "}
-.tabs button:nth-child(3)::before{content:"👥 "}
-.tabs button:nth-child(4)::before{content:"💬 "}
-.tabs button:nth-child(5)::before{content:"🔔 "}
-.tabs button:nth-child(6)::before{content:"👨‍👩‍👧‍👦 "}
-.tabs button:nth-child(7)::before{content:"👤 "}
-.page{animation:appear .18s ease}
-@keyframes appear{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}
-.hidden{display:none!important}
-#feed>.card:first-child h3{margin:0 0 12px}
-#postText{border-radius:18px;background:#f0f2f5;border:0;min-height:65px}
-#posts>.card{padding:15px 16px}
-.posthead{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding-bottom:10px}
-.posthead strong{font-size:15px}
-.postmedia{width:100%;max-height:520px;object-fit:contain;margin-top:10px;background:#f0f2f5;border-radius:8px}
-.posthead+.small{color:var(--muted)}
-#posts .card>div:nth-of-type(2){border-top:1px solid #eee;margin-top:12px;padding-top:8px}
-#posts button{margin:5px 2px}
-.small{font-size:13px;color:var(--muted)}
-.person{padding:12px;border-bottom:1px solid #eee}
-.profile-hero{width:100%;overflow:hidden;text-align:center}
-.profile-cover{display:block;width:100%;height:230px;object-fit:cover;background:linear-gradient(135deg,#0866ff,#8e44ad);border-radius:12px}
-.profile-avatar-wrap{position:relative;margin-top:-65px;text-align:center}
-.profile-avatar{width:130px;height:130px;border-radius:50%;border:5px solid white;object-fit:cover;background:#eee;display:inline-block}
-.profile-avatar-placeholder{display:inline-flex;align-items:center;justify-content:center;font-size:55px}
-.profile-details{padding:8px 10px 18px;text-align:center}
-.profile-details h2{margin:5px 0;font-size:25px}
-.profile-details p{margin:8px 0;color:#555;white-space:pre-wrap}
-.profile-edit{border-top:1px solid #eee;padding-top:14px;margin-top:8px}
-.member-post{margin-top:12px}
-.notification{padding:12px;border-bottom:1px solid #eee}
-.unread{background:#eef5ff}
-#auth{max-width:480px;margin:55px auto}
-#auth h3{text-align:center;font-size:22px}
-#auth button{width:100%;margin:5px 0}
-@media(max-width:600px){
-header{padding:11px 13px}
-header h2{font-size:20px}
-main{margin:8px auto;padding:0 8px 80px}
-.card{border-radius:11px;padding:13px;margin-bottom:10px}
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-.tabs button{min-width:0;font-size:12px;padding:11px 2px}
-.profile-cover{height:180px}
-.profile-avatar{width:115px;height:115px}
-.profile-avatar-wrap{margin-top:-58px}
-#posts button{font-size:12px;padding:9px 10px}
+/* MK FACEBOOK STYLE */
+:root{
+--blue:#0866ff;
+--bg:#f0f2f5;
+--card:#fff;
+--text:#1c1e21;
+--muted:#65676b;
 }
 
+body{
+margin:0;
+background:#f0f2f5;
+font-family:Arial,sans-serif;
+color:#1c1e21;
+}
 
+header{
+height:58px;
+background:#fff;
+padding:0 16px;
+position:sticky;
+top:0;
+z-index:100;
+box-shadow:0 1px 3px #0002;
+}
+
+header h2{
+color:#0866ff;
+font-size:27px;
+font-weight:900;
+}
+
+main{
+max-width:680px;
+margin:12px auto;
+padding:0 10px 90px;
+}
+
+.card{
+background:#fff;
+border-radius:12px;
+padding:15px;
+margin-bottom:12px;
+box-shadow:0 1px 2px #0002;
+}
+
+#status{
+background:#fff;
+border-radius:8px;
+margin:8px 0;
+}
+
+#app>.card:first-child{
+padding:10px;
+}
+
+.tabs{
+display:flex;
+gap:3px;
+justify-content:space-between;
+}
+
+.tabs button{
+flex:1;
+min-width:0;
+background:#fff;
+color:#65676b;
+border-radius:8px;
+padding:13px 4px;
+font-size:13px;
+font-weight:700;
+border-bottom:3px solid transparent;
+}
+
+.tabs button:hover{
+background:#f0f2f5;
+color:#0866ff;
+}
+
+.tabs button:focus{
+color:#0866ff;
+border-bottom-color:#0866ff;
+}
+
+#feed>.card:first-child{
+padding:16px;
+}
+
+#feed h3{
+font-size:19px;
+margin:0 0 14px;
+}
+
+#postText{
+background:#f0f2f5;
+border:0;
+border-radius:22px;
+padding:15px;
+min-height:65px;
+}
+
+button{
+border-radius:8px;
+font-size:14px;
+font-weight:700;
+}
+
+button.secondary{
+background:#e4e6eb;
+color:#1c1e21;
+}
+
+#posts>.card{
+padding:16px;
+border-radius:12px;
+}
+
+.posthead{
+padding-bottom:12px;
+border-bottom:1px solid #eee;
+}
+
+.posthead strong{
+font-size:16px;
+}
+
+.postmedia{
+width:100%;
+max-height:550px;
+object-fit:contain;
+border-radius:8px;
+margin-top:12px;
+}
+
+#posts button{
+margin:5px 2px;
+}
+
+.person{
+padding:14px;
+border-bottom:1px solid #eee;
+}
+
+.profile-cover{
+border-radius:10px;
+}
+
+.profile-avatar{
+border:5px solid #fff;
+}
+
+input,textarea,select{
+border-radius:10px;
+}
+
+@media(max-width:600px){
+
+header{
+height:54px;
+padding:0 12px;
+}
+
+header h2{
+font-size:22px;
+}
+
+main{
+margin:7px auto;
+padding:0 7px 85px;
+}
+
+#app>.card:first-child{
+position:relative;
+}
+
+.tabs{
+position:fixed;
+bottom:0;
+left:0;
+right:0;
+z-index:200;
+background:#fff;
+padding:5px 2px;
+box-shadow:0 -2px 8px #0002;
+display:flex;
+gap:0;
+overflow-x:auto;
+}
+
+.tabs button{
+flex:0 0 auto;
+min-width:67px;
+padding:10px 4px;
+font-size:11px;
+border-radius:6px;
+}
+
+.tabs button:nth-child(1)::before,
+.tabs button:nth-child(2)::before,
+.tabs button:nth-child(3)::before,
+.tabs button:nth-child(4)::before,
+.tabs button:nth-child(5)::before,
+.tabs button:nth-child(6)::before,
+.tabs button:nth-child(7)::before{
+display:block;
+font-size:21px;
+margin-bottom:4px;
+}
+
+.card{
+padding:12px;
+margin-bottom:9px;
+}
+
+#posts>.card{
+padding:13px;
+}
+
+#posts button{
+font-size:12px;
+padding:9px;
+}
+
+.profile-cover{
+height:180px;
+}
+
+.profile-avatar{
+width:115px;
+height:115px;
+}
+
+.profile-avatar-wrap{
+margin-top:-58px;
+}
+}
 </style>
 </head>
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ur">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,22 +15,23 @@
 body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer;border:0;border-radius:8px;padding:10px 14px;font-weight:600}
-button:disabled{opacity:.5;cursor:not-allowed}
+button:disabled{opacity:.5}
 .primary{background:var(--blue);color:white}
 .secondary{background:#e4e6eb;color:#202124}
-.danger{background:#fa383e;color:white}
 .hidden{display:none!important}
-header{height:58px;background:white;display:flex;align-items:center;justify-content:space-between;padding:0 16px;box-shadow:0 1px 3px #0002;position:sticky;top:0;z-index:20}
-.logo{font-size:23px;font-weight:800;color:var(--blue)}
-.header-actions{display:flex;gap:8px}
-.header-actions button{background:#e4e6eb;border-radius:50%;width:40px;height:40px;padding:0}
+header{height:58px;background:white;display:flex;align-items:center;justify-content:space-between;padding:0 18px;box-shadow:0 1px 3px #0002;position:sticky;top:0;z-index:30}
+.logo{font-size:25px;font-weight:800;color:var(--blue)}
+.header-actions{display:flex;align-items:center;gap:10px}
+.header-actions button{background:#e4e6eb;border-radius:50%;width:40px;height:40px;padding:0;font-size:18px}
+.top-nav{height:58px;background:#fff;display:flex;justify-content:center;align-items:stretch;gap:0;border-bottom:1px solid var(--line);position:sticky;top:58px;z-index:25}
+.top-nav button{background:white;color:#65676b;border-radius:0;min-width:110px;max-width:150px;flex:1;border-bottom:3px solid transparent;font-size:14px}
+.top-nav button.active{color:var(--blue);border-bottom-color:var(--blue)}
+.top-nav button:hover{background:#f5f6f7}
 #auth{max-width:420px;margin:55px auto;padding:24px;background:white;border-radius:12px;box-shadow:0 2px 12px #0001}
 #auth h2{text-align:center;color:var(--blue)}
 .field{width:100%;padding:13px;margin:7px 0;border:1px solid var(--line);border-radius:8px;background:white}
-#app{max-width:1250px;margin:auto;padding:16px;display:grid;grid-template-columns:220px minmax(300px,650px) 260px;gap:18px}
-.sidebar,.rightbar{position:sticky;top:75px;align-self:start}
-.side-link{padding:13px;border-radius:8px;margin-bottom:5px;cursor:pointer;font-weight:600}
-.side-link:hover,.side-link.active{background:#e4e6eb}
+#app{max-width:1450px;margin:auto;padding:18px;display:grid;grid-template-columns:minmax(190px,270px) minmax(320px,680px) minmax(190px,270px);gap:22px}
+.sidebar,.rightbar{position:sticky;top:132px;align-self:start;max-height:calc(100vh - 145px);overflow:auto}
 .card{background:white;border-radius:12px;padding:15px;margin-bottom:14px;box-shadow:0 1px 2px #0001}
 .card-title{font-size:18px;font-weight:700;margin-bottom:12px}
 .muted{color:var(--muted);font-size:13px}
@@ -39,6 +40,14 @@ header{height:58px;background:white;display:flex;align-items:center;justify-cont
 .avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#dce6f7;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#1763c6;flex-shrink:0}
 .avatar.large{width:90px;height:90px;font-size:28px}
 textarea{resize:vertical;min-height:75px}
+.side-link{padding:13px;border-radius:8px;margin-bottom:5px;cursor:pointer;font-weight:600}
+.side-link:hover,.side-link.active{background:#e4e6eb}
+.stories{display:flex;gap:10px;overflow-x:auto;padding:4px 0 12px}
+.story{min-width:112px;width:112px;height:175px;border-radius:12px;overflow:hidden;position:relative;background:#dbeafe;cursor:pointer;flex-shrink:0}
+.story img,.story video{width:100%;height:100%;object-fit:cover}
+.story-name{position:absolute;bottom:0;left:0;right:0;color:white;padding:22px 7px 8px;background:linear-gradient(transparent,#000b);font-size:12px;font-weight:bold}
+.create-story{display:flex;align-items:center;justify-content:center;flex-direction:column;background:#e7f0ff;color:var(--blue);font-weight:bold}
+.create-story b{font-size:30px;background:white;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;margin-bottom:8px}
 .post{padding:0;overflow:hidden}
 .post-head{padding:14px;display:flex;align-items:center;gap:10px}
 .post-body{padding:0 14px 12px;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -49,18 +58,11 @@ textarea{resize:vertical;min-height:75px}
 .comment{padding:8px 12px;background:#f0f2f5;border-radius:15px;margin:6px 0;font-size:14px}
 .comment-form{display:flex;gap:6px;margin-top:8px}
 .comment-form input{min-width:0;flex:1;border:0;background:#f0f2f5;border-radius:20px;padding:10px}
-.stories{display:flex;gap:10px;overflow-x:auto;padding:4px 0 12px}
-.story{min-width:105px;width:105px;height:160px;border-radius:12px;overflow:hidden;position:relative;background:#dbeafe;cursor:pointer;flex-shrink:0}
-.story img,.story video{width:100%;height:100%;object-fit:cover}
-.story-name{position:absolute;bottom:0;left:0;right:0;color:white;padding:22px 7px 8px;background:linear-gradient(transparent,#000b);font-size:12px;font-weight:bold}
-.create-story{display:flex;align-items:center;justify-content:center;flex-direction:column;background:#e7f0ff;color:var(--blue);font-weight:bold}
-.create-story b{font-size:30px;background:white;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;margin-bottom:8px}
 .person{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .person:last-child{border:0}
 .person-info{flex:1;min-width:0}
 .person-info strong{display:block;overflow-wrap:anywhere}
 .small-btn{padding:7px 10px;font-size:12px}
-.nav-bottom{display:none}
 #profileCover{height:190px;background:linear-gradient(120deg,#0866ff,#78b5ff);border-radius:12px;overflow:hidden;background-size:cover;background-position:center}
 #profileCover img{width:100%;height:100%;object-fit:cover}
 .profile-top{padding:0 18px 15px;display:flex;align-items:end;gap:15px}
@@ -71,16 +73,26 @@ textarea{resize:vertical;min-height:75px}
 .story-view-box img,.story-view-box video{width:100%;height:100%;object-fit:contain}
 .story-view-top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;z-index:2}
 .story-view-caption{position:absolute;bottom:20px;left:15px;right:15px;text-align:center;text-shadow:0 1px 5px black}
-@media(max-width:900px){
-#app{grid-template-columns:1fr;max-width:680px;padding:10px}
-.sidebar,.rightbar{display:none}
-.nav-bottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:white;box-shadow:0 -1px 5px #0002;justify-content:space-around;padding:7px 2px calc(7px + env(safe-area-inset-bottom));z-index:30}
-.nav-bottom button{background:white;color:#555;padding:8px 5px;font-size:11px;flex:1}
-.nav-bottom button.active{color:var(--blue)}
-body{padding-bottom:65px}
-header{padding:0 10px}
+#storyCreator{position:fixed;inset:0;background:#0009;z-index:70;display:flex;align-items:center;justify-content:center;padding:15px}
+@media(max-width:1050px){
+#app{grid-template-columns:190px minmax(300px,680px);max-width:920px}
+.rightbar{display:none}
 }
-@media(min-width:901px){#app{padding-top:20px}}
+@media(max-width:700px){
+header{height:55px;padding:0 10px}
+.logo{font-size:22px}
+.header-actions{gap:6px}
+.header-actions button{width:36px;height:36px}
+.top-nav{height:55px;top:55px;justify-content:space-around}
+.top-nav button{min-width:0;padding:8px 3px;font-size:11px}
+.top-nav button span{display:block;font-size:19px;margin-bottom:3px}
+#app{display:block;padding:10px 8px;max-width:620px}
+.sidebar,.rightbar{display:none}
+.card{border-radius:10px;padding:12px}
+.post{padding:0}
+.story{min-width:100px;width:100px;height:155px}
+body{padding-bottom:10px}
+}
 </style>
 </head>
 
@@ -96,13 +108,19 @@ header{padding:0 10px}
   </div>
 </header>
 
+<nav class="top-nav hidden" id="topNav">
+  <button class="active" data-page="home" onclick="go('home')"><span>🏠</span>Home</button>
+  <button data-page="friends" onclick="go('friends')"><span>👥</span>Friends</button>
+  <button data-page="people" onclick="go('people')"><span>🔍</span>Search</button>
+  <button data-page="groups" onclick="go('groups')"><span>👨‍👩‍👧</span>Groups</button>
+  <button data-page="profile" onclick="go('profile')"><span>👤</span>Profile</button>
+</nav>
+
 <section id="auth">
   <h2>MK Social Network</h2>
   <p class="muted" style="text-align:center">دوستوں سے جڑیں، پوسٹس اور اسٹوریز شیئر کریں</p>
-  <div id="signupFields">
-    <input id="fullname" class="field" placeholder="Full name">
-    <input id="username" class="field" placeholder="Username">
-  </div>
+  <input id="fullname" class="field" placeholder="Full name">
+  <input id="username" class="field" placeholder="Username">
   <input id="email" class="field" type="email" placeholder="Email address">
   <input id="password" class="field" type="password" placeholder="Password">
   <button class="primary" style="width:100%;margin-top:8px" onclick="login()">Login</button>
@@ -112,7 +130,6 @@ header{padding:0 10px}
 </section>
 
 <div id="app" class="hidden">
-
   <aside class="sidebar">
     <div class="card">
       <div class="side-link active" onclick="go('home')">🏠 Home</div>
@@ -123,14 +140,9 @@ header{padding:0 10px}
       <div class="side-link" onclick="go('groups')">👨‍👩‍👧 Groups</div>
       <div class="side-link" onclick="go('profile')">👤 My Profile</div>
     </div>
-    <div class="card">
-      <div class="muted">MK Social Network</div>
-      <p class="muted">Connect with your friends.</p>
-    </div>
   </aside>
 
   <main>
-
     <section id="page-home">
       <div class="card">
         <div class="card-title">Stories</div>
@@ -138,7 +150,6 @@ header{padding:0 10px}
           <div class="story create-story" onclick="openStoryCreator()"><b>+</b>Create Story</div>
         </div>
       </div>
-
       <div class="card">
         <div class="row">
           <div class="avatar" id="composerAvatar">M</div>
@@ -157,7 +168,6 @@ header{padding:0 10px}
         </div>
         <div id="mediaPreview" class="muted"></div>
       </div>
-
       <div id="posts"></div>
     </section>
 
@@ -178,7 +188,7 @@ header{padding:0 10px}
     <section id="page-messages" class="hidden">
       <div class="card">
         <div class="card-title">Messages</div>
-        <input id="messageUser" class="field" placeholder="Receiver user ID">
+        <input id="messageUser" class="field" placeholder="Receiver user ID" onchange="loadMessages()">
         <div id="messageList"></div>
         <div class="comment-form">
           <input id="messageText" placeholder="Write a message...">
@@ -235,7 +245,6 @@ header{padding:0 10px}
       </div>
       <div id="memberPosts"></div>
     </section>
-
   </main>
 
   <aside class="rightbar">
@@ -246,14 +255,6 @@ header{padding:0 10px}
     </div>
   </aside>
 </div>
-
-<nav class="nav-bottom hidden" id="bottomNav">
-  <button onclick="go('home')" class="active">🏠<br>Home</button>
-  <button onclick="go('friends')">👥<br>Friends</button>
-  <button onclick="go('people')">🔍<br>Search</button>
-  <button onclick="go('messages')">💬<br>Messages</button>
-  <button onclick="go('profile')">👤<br>Profile</button>
-</nav>
 
 <div id="notice"></div>
 
@@ -268,7 +269,7 @@ header{padding:0 10px}
   </div>
 </div>
 
-<div id="storyCreator" class="hidden" style="position:fixed;inset:0;background:#0009;z-index:70;display:none;align-items:center;justify-content:center;padding:15px">
+<div id="storyCreator" class="hidden">
   <div class="card" style="width:min(430px,100%)">
     <div class="row between">
       <strong>Create Story</strong>
@@ -289,527 +290,420 @@ let user=null,profile=null,currentMember=null;
 const STORY_TAG="[[MK_STORY]]";
 
 function msg(t){
-  const n=document.getElementById("notice");
-  n.textContent=t;n.style.display="block";
-  clearTimeout(window.noticeTimer);
-  window.noticeTimer=setTimeout(()=>n.style.display="none",3500);
+ const n=document.getElementById("notice");
+ n.textContent=t;n.style.display="block";
+ clearTimeout(window.noticeTimer);
+ window.noticeTimer=setTimeout(()=>n.style.display="none",3500);
 }
 function safe(v){
-  return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 function initials(name){return (name||"MK").trim().slice(0,1).toUpperCase()}
 function avatarHTML(p,size=""){
-  if(p?.avatar_url)return `<img class="avatar ${size}" src="${safe(p.avatar_url)}" alt="">`;
-  return `<div class="avatar ${size}">${safe(initials(p?.full_name))}</div>`;
+ if(p?.avatar_url)return `<img class="avatar ${size}" src="${safe(p.avatar_url)}" alt="">`;
+ return `<div class="avatar ${size}">${safe(initials(p?.full_name))}</div>`;
 }
 function timeAgo(date){
-  const seconds=Math.max(0,Math.floor((Date.now()-new Date(date).getTime())/1000));
-  if(seconds<60)return "Just now";
-  if(seconds<3600)return Math.floor(seconds/60)+"m";
-  if(seconds<86400)return Math.floor(seconds/3600)+"h";
-  return Math.floor(seconds/86400)+"d";
+ const seconds=Math.max(0,Math.floor((Date.now()-new Date(date).getTime())/1000));
+ if(seconds<60)return "Just now";
+ if(seconds<3600)return Math.floor(seconds/60)+"m";
+ if(seconds<86400)return Math.floor(seconds/3600)+"h";
+ return Math.floor(seconds/86400)+"d";
 }
 function showPage(name){
-  document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));
-  const page=document.getElementById("page-"+name);
-  if(page)page.classList.remove("hidden");
+ document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));
+ const page=document.getElementById("page-"+name);
+ if(page)page.classList.remove("hidden");
+ document.querySelectorAll(".top-nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+ document.querySelectorAll(".side-link").forEach(b=>b.classList.remove("active"));
 }
 function go(name){
-  if(!user)return;
-  showPage(name);
-  document.querySelectorAll(".side-link").forEach(x=>x.classList.remove("active"));
-  document.querySelectorAll(".nav-bottom button").forEach(x=>x.classList.remove("active"));
-  if(name==="home")loadHome();
-  if(name==="friends")loadFriends();
-  if(name==="people")searchPeople();
-  if(name==="notifications")loadNotifications();
-  if(name==="groups")loadGroups();
-  if(name==="profile")loadProfile();
+ if(!user)return;
+ showPage(name);
+ if(name==="home")loadHome();
+ if(name==="friends")loadFriends();
+ if(name==="people")searchPeople();
+ if(name==="messages")loadMessages();
+ if(name==="notifications")loadNotifications();
+ if(name==="groups")loadGroups();
+ if(name==="profile")loadProfile();
 }
 function showApp(){
-  document.getElementById("auth").classList.add("hidden");
-  document.getElementById("app").classList.remove("hidden");
-  document.getElementById("bottomNav").classList.remove("hidden");
-  document.getElementById("logoutBtn").classList.remove("hidden");
-  document.getElementById("composerAvatar").textContent=initials(profile?.full_name);
-  loadHome();
-  loadFriends();
-  loadNotifications();
-  loadGroups();
-  loadSuggestions();
+ document.getElementById("auth").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+ document.getElementById("topNav").classList.remove("hidden");
+ document.getElementById("logoutBtn").classList.remove("hidden");
+ document.getElementById("composerAvatar").textContent=initials(profile?.full_name);
+ loadHome();loadFriends();loadNotifications();loadGroups();loadSuggestions();
 }
 async function signup(){
-  const full_name=document.getElementById("fullname").value.trim();
-  const username=document.getElementById("username").value.trim();
-  const email=document.getElementById("email").value.trim();
-  const password=document.getElementById("password").value;
-  if(!full_name||!username||!email||!password)return msg("تمام خانے پُر کریں");
-  if(password.length<6)return msg("Password کم از کم 6 حروف کا ہونا چاہیے");
-  const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name,username}}});
-  if(error)return msg(error.message);
-  if(data.user){
-    const {error:pe}=await db.from("profiles").upsert({id:data.user.id,full_name,username});
-    if(pe)msg("Account بنا، لیکن profile محفوظ نہیں ہوئی: "+pe.message);
-    else msg("Account بن گیا۔ اگر email confirmation مانگے تو ای میل چیک کریں۔");
-  }
+ const full_name=document.getElementById("fullname").value.trim();
+ const username=document.getElementById("username").value.trim();
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ if(!full_name||!username||!email||!password)return msg("تمام خانے پُر کریں");
+ if(password.length<6)return msg("Password کم از کم 6 حروف کا ہونا چاہیے");
+ const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name,username}}});
+ if(error)return msg(error.message);
+ if(data.user){
+  const {error:pe}=await db.from("profiles").upsert({id:data.user.id,full_name,username});
+  if(pe)msg("Account بنا، لیکن profile محفوظ نہیں ہوئی: "+pe.message);
+  else msg("Account بن گیا۔ اگر email confirmation مانگے تو ای میل چیک کریں۔");
+ }
 }
 async function login(){
-  const email=document.getElementById("email").value.trim();
-  const password=document.getElementById("password").value;
-  const {data,error}=await db.auth.signInWithPassword({email,password});
-  if(error)return msg(error.message);
-  await startApp(data.user);
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error)return msg(error.message);
+ await startApp(data.user);
 }
 async function resetPassword(){
-  const email=document.getElementById("email").value.trim();
-  if(!email)return msg("پہلے ای میل لکھیں");
-  const {error}=await db.auth.resetPasswordForEmail(email);
-  msg(error?error.message:"Password reset email بھیج دی گئی ہے");
+ const email=document.getElementById("email").value.trim();
+ if(!email)return msg("پہلے ای میل لکھیں");
+ const {error}=await db.auth.resetPasswordForEmail(email);
+ msg(error?error.message:"Password reset email بھیج دی گئی ہے");
 }
-async function logout(){
-  await db.auth.signOut();
-  location.reload();
-}
-async function startApp(u){
-  user=u;
-  await ensureProfile();
-  showApp();
-}
+async function logout(){await db.auth.signOut();location.reload()}
+async function startApp(u){user=u;await ensureProfile();showApp()}
 async function ensureProfile(){
-  let {data,error}=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();
-  if(error){msg(error.message);return}
-  if(!data){
-    const meta=user.user_metadata||{};
-    const {data:newProfile,error:e}=await db.from("profiles").insert({
-      id:user.id,
-      full_name:meta.full_name||user.email?.split("@")[0]||"Member",
-      username:meta.username||("user"+user.id.slice(0,8))
-    }).select().single();
-    if(e){msg(e.message);return}
-    data=newProfile;
-  }
-  profile=data;
+ let {data,error}=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();
+ if(error){msg(error.message);return}
+ if(!data){
+  const meta=user.user_metadata||{};
+  const {data:newProfile,error:e}=await db.from("profiles").insert({
+   id:user.id,full_name:meta.full_name||user.email?.split("@")[0]||"Member",
+   username:meta.username||("user"+user.id.slice(0,8))
+  }).select().single();
+  if(e){msg(e.message);return}
+  data=newProfile;
+ }
+ profile=data;
 }
 async function uploadFile(file){
-  if(!file)return null;
-  const ext=file.name.split(".").pop().replace(/[^a-zA-Z0-9]/g,"")||"file";
-  const path=user.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
-  const {error}=await db.storage.from("social-media").upload(path,file,{upsert:false,contentType:file.type});
-  if(error)throw error;
-  const {data}=db.storage.from("social-media").getPublicUrl(path);
-  return data.publicUrl;
+ if(!file)return null;
+ const ext=file.name.split(".").pop().replace(/[^a-zA-Z0-9]/g,"")||"file";
+ const path=user.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
+ const {error}=await db.storage.from("social-media").upload(path,file,{upsert:false,contentType:file.type});
+ if(error)throw error;
+ return db.storage.from("social-media").getPublicUrl(path).data.publicUrl;
 }
 document.getElementById("mediaFile").addEventListener("change",e=>{
-  const f=e.target.files[0];
-  document.getElementById("mediaPreview").textContent=f?"Selected: "+f.name:"";
+ const f=e.target.files[0];
+ document.getElementById("mediaPreview").textContent=f?"Selected: "+f.name:"";
 });
 async function createPost(){
-  const content=document.getElementById("postText").value.trim();
-  const file=document.getElementById("mediaFile").files[0];
-  if(!content&&!file)return msg("پوسٹ میں کچھ لکھیں یا تصویر/ویڈیو منتخب کریں");
-  try{
-    let media_url=null;
-    if(file)media_url=await uploadFile(file);
-    const {error}=await db.from("posts").insert({
-      user_id:user.id,
-      content,
-      media_url,
-      media_type:file?(file.type.startsWith("video")?"video":"image"):null,
-      privacy:document.getElementById("privacy").value
-    });
-    if(error)throw error;
-    document.getElementById("postText").value="";
-    document.getElementById("mediaFile").value="";
-    document.getElementById("mediaPreview").textContent="";
-    msg("Post شائع ہو گئی");
-    await loadPosts();
-  }catch(e){msg(e.message)}
+ const content=document.getElementById("postText").value.trim();
+ const file=document.getElementById("mediaFile").files[0];
+ if(!content&&!file)return msg("پوسٹ میں کچھ لکھیں یا تصویر/ویڈیو منتخب کریں");
+ try{
+  let media_url=null;if(file)media_url=await uploadFile(file);
+  const {error}=await db.from("posts").insert({
+   user_id:user.id,content,media_url,
+   media_type:file?(file.type.startsWith("video")?"video":"image"):null,
+   privacy:document.getElementById("privacy").value
+  });
+  if(error)throw error;
+  document.getElementById("postText").value="";
+  document.getElementById("mediaFile").value="";
+  document.getElementById("mediaPreview").textContent="";
+  msg("Post شائع ہو گئی");await loadPosts();
+ }catch(e){msg(e.message)}
 }
 function isStory(p){return (p.content||"").startsWith(STORY_TAG)}
 function cleanStoryText(p){return (p.content||"").slice(STORY_TAG.length).trim()}
-async function loadHome(){
-  await loadStories();
-  await loadPosts();
-}
+async function loadHome(){await loadStories();await loadPosts()}
 async function loadPosts(target="posts",ownerId=null){
-  const el=document.getElementById(target);
-  if(!el)return;
-  el.innerHTML='<div class="card muted">Loading posts...</div>';
-  let query=db.from("posts").select("*").order("created_at",{ascending:false}).limit(60);
-  if(ownerId)query=query.eq("user_id",ownerId);
-  const {data,error}=await query;
-  if(error){el.innerHTML=`<div class="card">${safe(error.message)}</div>`;return}
-  const posts=(data||[]).filter(p=>{
-    if(isStory(p))return false;
-    if(p.privacy==="private"&&p.user_id!==user.id)return false;
-    return true;
-  });
-  if(!posts.length){el.innerHTML='<div class="card muted">ابھی کوئی پوسٹ موجود نہیں۔</div>';return}
-  const html=[];
-  for(const p of posts){
-    const [pr,likes,comments,ownLike]=await Promise.all([
-      db.from("profiles").select("*").eq("id",p.user_id).maybeSingle(),
-      db.from("likes").select("user_id",{count:"exact",head:true}).eq("post_id",p.id),
-      db.from("comments").select("*").eq("post_id",p.id).order("created_at",{ascending:true}).limit(30),
-      db.from("likes").select("post_id").eq("post_id",p.id).eq("user_id",user.id).maybeSingle()
-    ]);
-    const author=pr.data||{full_name:"Member"};
-    let commentHTML="";
-    for(const c of comments.data||[]){
-      const {data:cp}=await db.from("profiles").select("full_name").eq("id",c.user_id).maybeSingle();
-      commentHTML+=`<div class="comment"><b>${safe(cp?.full_name||"Member")}</b> ${safe(c.content)}</div>`;
-    }
-    const media=p.media_url?(p.media_type==="video"
-      ?`<video class="post-media" controls playsinline src="${safe(p.media_url)}"></video>`
-      :`<img class="post-media" src="${safe(p.media_url)}" alt="Post image">`):"";
-    html.push(`
-      <article class="card post">
-        <div class="post-head">
-          ${avatarHTML(author)}
-          <div style="flex:1;min-width:0">
-            <strong style="cursor:pointer" onclick="openMember('${p.user_id}')">${safe(author.full_name||"Member")}</strong>
-            <div class="muted">${timeAgo(p.created_at)} · ${p.privacy==="public"?"🌍":"👥"}</div>
-          </div>
-          ${p.user_id===user.id?`<button class="secondary small-btn" onclick="deletePost('${p.id}')">Delete</button>`:""}
-        </div>
-        ${p.content?`<div class="post-body">${safe(p.content)}</div>`:""}
-        ${media}
-        <div class="post-actions">
-          <button onclick="toggleLike('${p.id}')">${ownLike.data?"❤️":"👍"} ${likes.count||0} Like</button>
-          <button onclick="document.getElementById('comment-${p.id}').focus()">💬 Comment</button>
-          <button onclick="sharePost('${p.id}')">↗ Share</button>
-          <button onclick="savePost('${p.id}')">🔖 Save</button>
-        </div>
-        <div style="padding:10px 12px">
-          <div id="comments-${p.id}">${commentHTML}</div>
-          <div class="comment-form">
-            <input id="comment-${p.id}" placeholder="Write a comment..." onkeydown="if(event.key==='Enter')addComment('${p.id}')">
-            <button class="primary small-btn" onclick="addComment('${p.id}')">Send</button>
-          </div>
-        </div>
-      </article>`);
+ const el=document.getElementById(target);if(!el)return;
+ el.innerHTML='<div class="card muted">Loading posts...</div>';
+ let query=db.from("posts").select("*").order("created_at",{ascending:false}).limit(60);
+ if(ownerId)query=query.eq("user_id",ownerId);
+ const {data,error}=await query;
+ if(error){el.innerHTML=`<div class="card">${safe(error.message)}</div>`;return}
+ const posts=(data||[]).filter(p=>!isStory(p)&&!(p.privacy==="private"&&p.user_id!==user.id));
+ if(!posts.length){el.innerHTML='<div class="card muted">ابھی کوئی پوسٹ موجود نہیں۔</div>';return}
+ const html=[];
+ for(const p of posts){
+  const [pr,likes,comments,ownLike]=await Promise.all([
+   db.from("profiles").select("*").eq("id",p.user_id).maybeSingle(),
+   db.from("likes").select("user_id",{count:"exact",head:true}).eq("post_id",p.id),
+   db.from("comments").select("*").eq("post_id",p.id).order("created_at",{ascending:true}).limit(30),
+   db.from("likes").select("post_id").eq("post_id",p.id).eq("user_id",user.id).maybeSingle()
+  ]);
+  const author=pr.data||{full_name:"Member"};let commentHTML="";
+  for(const c of comments.data||[]){
+   const {data:cp}=await db.from("profiles").select("full_name").eq("id",c.user_id).maybeSingle();
+   commentHTML+=`<div class="comment"><b>${safe(cp?.full_name||"Member")}</b> ${safe(c.content)}</div>`;
   }
-  el.innerHTML=html.join("");
+  const media=p.media_url?(p.media_type==="video"
+   ?`<video class="post-media" controls playsinline src="${safe(p.media_url)}"></video>`
+   :`<img class="post-media" src="${safe(p.media_url)}" alt="Post image">`):"";
+  html.push(`<article class="card post">
+   <div class="post-head">${avatarHTML(author)}
+    <div style="flex:1;min-width:0"><strong style="cursor:pointer" onclick="openMember('${p.user_id}')">${safe(author.full_name||"Member")}</strong>
+    <div class="muted">${timeAgo(p.created_at)} · ${p.privacy==="public"?"🌍":"👥"}</div></div>
+    ${p.user_id===user.id?`<button class="secondary small-btn" onclick="deletePost('${p.id}')">Delete</button>`:""}
+   </div>
+   ${p.content?`<div class="post-body">${safe(p.content)}</div>`:""}${media}
+   <div class="post-actions">
+    <button onclick="toggleLike('${p.id}')">${ownLike.data?"❤️":"👍"} ${likes.count||0} Like</button>
+    <button onclick="document.getElementById('comment-${p.id}').focus()">💬 Comment</button>
+    <button onclick="sharePost('${p.id}')">↗ Share</button>
+    <button onclick="savePost('${p.id}')">🔖 Save</button>
+   </div>
+   <div style="padding:10px 12px"><div id="comments-${p.id}">${commentHTML}</div>
+    <div class="comment-form"><input id="comment-${p.id}" placeholder="Write a comment..." onkeydown="if(event.key==='Enter')addComment('${p.id}')">
+    <button class="primary small-btn" onclick="addComment('${p.id}')">Send</button></div>
+   </div></article>`);
+ }
+ el.innerHTML=html.join("");
 }
 async function toggleLike(postId){
-  const {data}=await db.from("likes").select("post_id").eq("post_id",postId).eq("user_id",user.id).maybeSingle();
-  if(data){
-    const {error}=await db.from("likes").delete().eq("post_id",postId).eq("user_id",user.id);
-    if(error)return msg(error.message);
-  }else{
-    const {error}=await db.from("likes").insert({post_id:postId,user_id:user.id});
-    if(error)return msg(error.message);
-  }
-  loadPosts();
+ const {data}=await db.from("likes").select("post_id").eq("post_id",postId).eq("user_id",user.id).maybeSingle();
+ const result=data
+  ?await db.from("likes").delete().eq("post_id",postId).eq("user_id",user.id)
+  :await db.from("likes").insert({post_id:postId,user_id:user.id});
+ if(result.error)return msg(result.error.message);
+ loadPosts();
 }
 async function addComment(postId){
-  const input=document.getElementById("comment-"+postId);
-  const content=input.value.trim();
-  if(!content)return;
-  const {error}=await db.from("comments").insert({post_id:postId,user_id:user.id,content});
-  if(error)return msg(error.message);
-  input.value="";
-  loadPosts();
+ const input=document.getElementById("comment-"+postId),content=input.value.trim();
+ if(!content)return;
+ const {error}=await db.from("comments").insert({post_id:postId,user_id:user.id,content});
+ if(error)return msg(error.message);
+ input.value="";loadPosts();
 }
 async function deletePost(id){
-  if(!confirm("کیا آپ یہ پوسٹ حذف کرنا چاہتے ہیں؟"))return;
-  const {error}=await db.from("posts").delete().eq("id",id).eq("user_id",user.id);
-  if(error)return msg(error.message);
-  msg("Post حذف ہو گئی");
-  loadPosts();
+ if(!confirm("کیا آپ یہ پوسٹ حذف کرنا چاہتے ہیں؟"))return;
+ const {error}=await db.from("posts").delete().eq("id",id).eq("user_id",user.id);
+ if(error)return msg(error.message);
+ msg("Post حذف ہو گئی");loadPosts();
 }
 async function sharePost(id){
-  const {error}=await db.from("post_shares").insert({post_id:id,user_id:user.id});
-  if(error)return msg(error.message);
-  msg("Post share ہو گئی");
+ const {error}=await db.from("post_shares").insert({post_id:id,user_id:user.id});
+ if(error)return msg(error.message);msg("Post share ہو گئی");
 }
 async function savePost(id){
-  const {error}=await db.from("saved_posts").insert({post_id:id,user_id:user.id});
-  msg(error?"Save نہیں ہوئی: "+error.message:"Post محفوظ ہو گئی");
-}
-async function reportPost(id){
-  const reason=prompt("Report کی وجہ لکھیں");
-  if(!reason)return;
-  const {error}=await db.from("post_reports").insert({post_id:id,user_id:user.id,reason});
-  msg(error?error.message:"Report بھیج دی گئی");
-}
-async function blockUser(id){
-  if(!confirm("کیا آپ اس ممبر کو block کرنا چاہتے ہیں؟"))return;
-  const {error}=await db.from("user_blocks").insert({user_id:user.id,blocked_user_id:id});
-  msg(error?error.message:"Member block ہو گیا");
+ const {error}=await db.from("saved_posts").insert({post_id:id,user_id:user.id});
+ msg(error?"Save نہیں ہوئی: "+error.message:"Post محفوظ ہو گئی");
 }
 async function createNotification(toUser,type,message){
-  if(!toUser||toUser===user.id)return;
-  await db.from("notifications").insert({user_id:toUser,actor_id:user.id,type,message});
+ if(!toUser||toUser===user.id)return;
+ await db.from("notifications").insert({user_id:toUser,actor_id:user.id,type,message});
 }
 async function loadNotifications(){
-  const el=document.getElementById("notificationList");
-  if(!el)return;
-  const {data,error}=await db.from("notifications").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).limit(50);
-  if(error){el.textContent=error.message;return}
-  if(!data?.length){el.innerHTML='<p class="muted">No notifications yet.</p>';return}
-  el.innerHTML="";
-  for(const n of data){
-    const {data:p}=await db.from("profiles").select("full_name").eq("id",n.actor_id).maybeSingle();
-    el.innerHTML+=`<div class="person"><div class="person-info"><strong>${safe(p?.full_name||"MK Member")}</strong><span>${safe(n.message||n.type||"Notification")}</span><div class="muted">${timeAgo(n.created_at)}</div></div>${n.read_at?"":"<span class='muted'>New</span>"}</div>`;
-    if(!n.read_at)await db.from("notifications").update({read_at:new Date().toISOString()}).eq("id",n.id);
-  }
+ const el=document.getElementById("notificationList");if(!el)return;
+ const {data,error}=await db.from("notifications").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).limit(50);
+ if(error){el.textContent=error.message;return}
+ if(!data?.length){el.innerHTML='<p class="muted">No notifications yet.</p>';return}
+ el.innerHTML="";
+ for(const n of data){
+  const {data:p}=await db.from("profiles").select("full_name").eq("id",n.actor_id).maybeSingle();
+  el.innerHTML+=`<div class="person"><div class="person-info"><strong>${safe(p?.full_name||"MK Member")}</strong><span>${safe(n.message||n.type||"Notification")}</span><div class="muted">${timeAgo(n.created_at)}</div></div>${n.read_at?"":"<span class='muted'>New</span>"}</div>`;
+  if(!n.read_at)await db.from("notifications").update({read_at:new Date().toISOString()}).eq("id",n.id);
+ }
 }
 async function searchPeople(){
-  const el=document.getElementById("peopleResults");
-  if(!el||!user)return;
-  const q=(document.getElementById("peopleSearch").value||"").trim();
-  if(!q){el.innerHTML='<p class="muted">Search for people by name or username.</p>';return}
-  const {data,error}=await db.from("profiles").select("*").or(`full_name.ilike.%${q}%,username.ilike.%${q}%`).neq("id",user.id).limit(30);
-  if(error){el.textContent=error.message;return}
-  el.innerHTML="";
-  if(!data?.length){el.innerHTML='<p class="muted">No people found.</p>';return}
-  for(const p of data)el.appendChild(personCard(p));
+ const el=document.getElementById("peopleResults");if(!el||!user)return;
+ const q=(document.getElementById("peopleSearch").value||"").trim();
+ if(!q){el.innerHTML='<p class="muted">Search for people by name or username.</p>';return}
+ const {data,error}=await db.from("profiles").select("*").or(`full_name.ilike.%${q}%,username.ilike.%${q}%`).neq("id",user.id).limit(30);
+ if(error){el.textContent=error.message;return}
+ el.innerHTML="";
+ if(!data?.length){el.innerHTML='<p class="muted">No people found.</p>';return}
+ for(const p of data)el.appendChild(personCard(p));
 }
 function personCard(p,buttons=true){
-  const div=document.createElement("div");
-  div.className="person";
-  div.innerHTML=`
-    ${avatarHTML(p)}
-    <div class="person-info"><strong>${safe(p.full_name)}</strong><span class="muted">@${safe(p.username||"")}</span></div>
-    ${buttons?`<button class="primary small-btn" onclick="openMember('${p.id}')">View</button>`:""}`;
-  return div;
+ const div=document.createElement("div");div.className="person";
+ div.innerHTML=`${avatarHTML(p)}<div class="person-info"><strong>${safe(p.full_name)}</strong><span class="muted">@${safe(p.username||"")}</span></div>${buttons?`<button class="primary small-btn" onclick="openMember('${p.id}')">View</button>`:""}`;
+ return div;
 }
 async function loadSuggestions(){
-  const el=document.getElementById("suggestedPeople");
-  const {data}=await db.from("profiles").select("*").neq("id",user.id).limit(5);
-  el.innerHTML="";
-  (data||[]).forEach(p=>el.appendChild(personCard(p)));
+ const el=document.getElementById("suggestedPeople");
+ const {data}=await db.from("profiles").select("*").neq("id",user.id).limit(5);
+ el.innerHTML="";(data||[]).forEach(p=>el.appendChild(personCard(p)));
 }
 async function openMember(id){
-  if(id===user.id)return go("profile");
-  currentMember=id;
-  showPage("member");
-  const {data:p,error}=await db.from("profiles").select("*").eq("id",id).maybeSingle();
-  if(error||!p){msg(error?.message||"Member نہیں ملا");return}
-  document.getElementById("memberProfileInfo").innerHTML=`
-    <div class="row">${avatarHTML(p,"large")}<div><h2 style="margin:0">${safe(p.full_name)}</h2><span class="muted">@${safe(p.username||"")}</span></div></div>
-    <p>${safe(p.bio||"")}</p>`;
-  document.getElementById("memberProfileActions").innerHTML=`
-    <button class="primary" onclick="friendRequest('${id}')">Add Friend</button>
-    <button class="secondary" onclick="followUser('${id}')">Follow</button>
-    <button class="secondary" onclick="document.getElementById('messageUser').value='${id}';go('messages')">Message</button>
-    <button class="secondary" onclick="blockUser('${id}')">Block</button>`;
-  loadPosts("memberPosts",id);
+ if(id===user.id)return go("profile");
+ currentMember=id;showPage("member");
+ const {data:p,error}=await db.from("profiles").select("*").eq("id",id).maybeSingle();
+ if(error||!p){msg(error?.message||"Member نہیں ملا");return}
+ document.getElementById("memberProfileInfo").innerHTML=`<div class="row">${avatarHTML(p,"large")}<div><h2 style="margin:0">${safe(p.full_name)}</h2><span class="muted">@${safe(p.username||"")}</span></div></div><p>${safe(p.bio||"")}</p>`;
+ document.getElementById("memberProfileActions").innerHTML=`<button class="primary" onclick="friendRequest('${id}')">Add Friend</button><button class="secondary" onclick="followUser('${id}')">Follow</button><button class="secondary" onclick="document.getElementById('messageUser').value='${id}';go('messages')">Message</button>`;
+ loadPosts("memberPosts",id);
 }
 async function friendRequest(id){
-  const {error}=await db.from("friends").insert({user_id:user.id,friend_id:id,status:"pending"});
-  if(error)return msg(error.message);
-  await createNotification(id,"friend_request","sent you a friend request");
-  msg("Friend request بھیج دی گئی");
+ const {error}=await db.from("friends").insert({user_id:user.id,friend_id:id,status:"pending"});
+ if(error)return msg(error.message);
+ await createNotification(id,"friend_request","sent you a friend request");
+ msg("Friend request بھیج دی گئی");
 }
 async function followUser(id){
-  const {error}=await db.from("follows").insert({follower_id:user.id,following_id:id});
-  msg(error?error.message:"Follow کر لیا");
+ const {error}=await db.from("follows").insert({follower_id:user.id,following_id:id});
+ msg(error?error.message:"Follow کر لیا");
 }
 async function loadFriends(){
-  if(!user)return;
-  const [incoming,outgoing,accepted,following]=await Promise.all([
-    db.from("friends").select("*").eq("friend_id",user.id).eq("status","pending"),
-    db.from("friends").select("*").eq("user_id",user.id).eq("status","pending"),
-    db.from("friends").select("*").eq("status","accepted").or(`user_id.eq.${user.id},friend_id.eq.${user.id}`),
-    db.from("follows").select("*").eq("follower_id",user.id)
-  ]);
-  const requests=document.getElementById("requests");
-  requests.innerHTML="";
-  for(const r of [...(incoming.data||[])]){
-    const {data:p}=await db.from("profiles").select("*").eq("id",r.user_id).maybeSingle();
-    if(!p)continue;
-    const div=personCard(p,false);
-    div.innerHTML+=`<button class="primary small-btn" onclick="acceptFriend('${r.id}')">Accept</button><button class="secondary small-btn" onclick="rejectFriend('${r.id}')">Reject</button>`;
-    requests.appendChild(div);
-  }
-  for(const r of outgoing.data||[]){
-    const {data:p}=await db.from("profiles").select("*").eq("id",r.friend_id).maybeSingle();
-    if(p)requests.appendChild(personCard(p,false));
-  }
-  if(!requests.children.length)requests.innerHTML='<p class="muted">No friend requests.</p>';
-  const friends=document.getElementById("friendList");
-  friends.innerHTML="";
-  for(const r of accepted.data||[]){
-    const id=r.user_id===user.id?r.friend_id:r.user_id;
-    const {data:p}=await db.from("profiles").select("*").eq("id",id).maybeSingle();
-    if(p)friends.appendChild(personCard(p));
-  }
-  if(!friends.children.length)friends.innerHTML='<p class="muted">No friends yet.</p>';
-  const followEl=document.getElementById("followingList");
-  followEl.innerHTML="";
-  for(const r of following.data||[]){
-    const {data:p}=await db.from("profiles").select("*").eq("id",r.following_id).maybeSingle();
-    if(p)followEl.appendChild(personCard(p));
-  }
-  if(!followEl.children.length)followEl.innerHTML='<p class="muted">Not following anyone yet.</p>';
+ if(!user)return;
+ const [incoming,outgoing,accepted,following]=await Promise.all([
+  db.from("friends").select("*").eq("friend_id",user.id).eq("status","pending"),
+  db.from("friends").select("*").eq("user_id",user.id).eq("status","pending"),
+  db.from("friends").select("*").eq("status","accepted").or(`user_id.eq.${user.id},friend_id.eq.${user.id}`),
+  db.from("follows").select("*").eq("follower_id",user.id)
+ ]);
+ const requests=document.getElementById("requests");requests.innerHTML="";
+ for(const r of incoming.data||[]){
+  const {data:p}=await db.from("profiles").select("*").eq("id",r.user_id).maybeSingle();
+  if(!p)continue;
+  const div=personCard(p,false);
+  div.innerHTML+=`<button class="primary small-btn" onclick="acceptFriend('${r.id}')">Accept</button><button class="secondary small-btn" onclick="rejectFriend('${r.id}')">Reject</button>`;
+  requests.appendChild(div);
+ }
+ for(const r of outgoing.data||[]){
+  const {data:p}=await db.from("profiles").select("*").eq("id",r.friend_id).maybeSingle();
+  if(p)requests.appendChild(personCard(p,false));
+ }
+ if(!requests.children.length)requests.innerHTML='<p class="muted">No friend requests.</p>';
+ const friends=document.getElementById("friendList");friends.innerHTML="";
+ for(const r of accepted.data||[]){
+  const id=r.user_id===user.id?r.friend_id:r.user_id;
+  const {data:p}=await db.from("profiles").select("*").eq("id",id).maybeSingle();
+  if(p)friends.appendChild(personCard(p));
+ }
+ if(!friends.children.length)friends.innerHTML='<p class="muted">No friends yet.</p>';
+ const followEl=document.getElementById("followingList");followEl.innerHTML="";
+ for(const r of following.data||[]){
+  const {data:p}=await db.from("profiles").select("*").eq("id",r.following_id).maybeSingle();
+  if(p)followEl.appendChild(personCard(p));
+ }
+ if(!followEl.children.length)followEl.innerHTML='<p class="muted">Not following anyone yet.</p>';
 }
 async function acceptFriend(id){
-  const {error}=await db.from("friends").update({status:"accepted"}).eq("id",id).eq("friend_id",user.id);
-  if(error)return msg(error.message);
-  msg("Friend request قبول ہو گئی");
-  loadFriends();
+ const {error}=await db.from("friends").update({status:"accepted"}).eq("id",id).eq("friend_id",user.id);
+ if(error)return msg(error.message);msg("Friend request قبول ہو گئی");loadFriends();
 }
 async function rejectFriend(id){
-  const {error}=await db.from("friends").delete().eq("id",id).eq("friend_id",user.id);
-  if(error)return msg(error.message);
-  loadFriends();
-}
-async function removeFriend(id){
-  await db.from("friends").delete().eq("id",id);
-  loadFriends();
+ const {error}=await db.from("friends").delete().eq("id",id).eq("friend_id",user.id);
+ if(error)return msg(error.message);loadFriends();
 }
 async function sendMessage(){
-  const receiver_id=document.getElementById("messageUser").value.trim();
-  const content=document.getElementById("messageText").value.trim();
-  if(!receiver_id||!content)return msg("Receiver ID اور message لکھیں");
-  const {error}=await db.from("messages").insert({sender_id:user.id,receiver_id,content});
-  if(error)return msg(error.message);
-  document.getElementById("messageText").value="";
-  loadMessages();
+ const receiver_id=document.getElementById("messageUser").value.trim();
+ const content=document.getElementById("messageText").value.trim();
+ if(!receiver_id||!content)return msg("Receiver ID اور message لکھیں");
+ const {error}=await db.from("messages").insert({sender_id:user.id,receiver_id,content});
+ if(error)return msg(error.message);
+ document.getElementById("messageText").value="";loadMessages();
 }
 async function loadMessages(){
-  const receiver=document.getElementById("messageUser").value.trim();
-  const el=document.getElementById("messageList");
-  if(!receiver){el.innerHTML='<p class="muted">کسی ممبر کا User ID لکھیں۔</p>';return}
-  const {data,error}=await db.from("messages").select("*").or(`and(sender_id.eq.${user.id},receiver_id.eq.${receiver}),and(sender_id.eq.${receiver},receiver_id.eq.${user.id})`).order("created_at",{ascending:true}).limit(100);
-  if(error){el.textContent=error.message;return}
-  el.innerHTML=(data||[]).map(m=>`<div class="comment" style="background:${m.sender_id===user.id?"#dceaff":"#f0f2f5"};margin:7px 0">${safe(m.content)}<div class="muted">${timeAgo(m.created_at)}</div></div>`).join("");
+ const receiver=document.getElementById("messageUser").value.trim();
+ const el=document.getElementById("messageList");if(!receiver){el.innerHTML='<p class="muted">کسی ممبر کا User ID لکھیں۔</p>';return}
+ const {data,error}=await db.from("messages").select("*").or(`and(sender_id.eq.${user.id},receiver_id.eq.${receiver}),and(sender_id.eq.${receiver},receiver_id.eq.${user.id})`).order("created_at",{ascending:true}).limit(100);
+ if(error){el.textContent=error.message;return}
+ el.innerHTML=(data||[]).map(m=>`<div class="comment" style="background:${m.sender_id===user.id?"#dceaff":"#f0f2f5"};margin:7px 0">${safe(m.content)}<div class="muted">${timeAgo(m.created_at)}</div></div>`).join("");
 }
 async function createGroup(){
-  const name=document.getElementById("groupName").value.trim();
-  const description=document.getElementById("groupDescription").value.trim();
-  if(!name)return msg("Group name لکھیں");
-  const {data,error}=await db.from("groups").insert({name,description,created_by:user.id}).select().single();
-  if(error)return msg(error.message);
-  await db.from("group_members").insert({group_id:data.id,user_id:user.id});
-  document.getElementById("groupName").value="";
-  document.getElementById("groupDescription").value="";
-  msg("Group بنا دیا گیا");
-  loadGroups();
+ const name=document.getElementById("groupName").value.trim();
+ const description=document.getElementById("groupDescription").value.trim();
+ if(!name)return msg("Group name لکھیں");
+ const {data,error}=await db.from("groups").insert({name,description,created_by:user.id}).select().single();
+ if(error)return msg(error.message);
+ await db.from("group_members").insert({group_id:data.id,user_id:user.id});
+ document.getElementById("groupName").value="";document.getElementById("groupDescription").value="";
+ msg("Group بنا دیا گیا");loadGroups();
 }
 async function loadGroups(){
-  const el=document.getElementById("groupList");
-  if(!el||!user)return;
-  const {data,error}=await db.from("groups").select("*").order("created_at",{ascending:false}).limit(50);
-  if(error){el.textContent=error.message;return}
-  el.innerHTML="";
-  if(!data?.length){el.innerHTML='<p class="muted">No groups yet.</p>';return}
-  for(const g of data){
-    el.innerHTML+=`<div class="person"><div class="person-info"><strong>${safe(g.name)}</strong><span class="muted">${safe(g.description||"")}</span></div><button class="primary small-btn" onclick="joinGroup('${g.id}')">Join</button></div>`;
-  }
+ const el=document.getElementById("groupList");if(!el||!user)return;
+ const {data,error}=await db.from("groups").select("*").order("created_at",{ascending:false}).limit(50);
+ if(error){el.textContent=error.message;return}
+ el.innerHTML="";
+ if(!data?.length){el.innerHTML='<p class="muted">No groups yet.</p>';return}
+ for(const g of data)el.innerHTML+=`<div class="person"><div class="person-info"><strong>${safe(g.name)}</strong><span class="muted">${safe(g.description||"")}</span></div><button class="primary small-btn" onclick="joinGroup('${g.id}')">Join</button></div>`;
 }
 async function joinGroup(id){
-  const {error}=await db.from("group_members").insert({group_id:id,user_id:user.id});
-  msg(error?error.message:"Group میں شامل ہو گئے");
+ const {error}=await db.from("group_members").insert({group_id:id,user_id:user.id});
+ msg(error?error.message:"Group میں شامل ہو گئے");
 }
 async function loadProfile(){
-  const {data,error}=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();
-  if(error)return msg(error.message);
-  profile=data||profile;
-  document.getElementById("profileNameDisplay").textContent=profile.full_name||"";
-  document.getElementById("profileUsernameDisplay").textContent="@"+(profile.username||"");
-  document.getElementById("profileBioDisplay").textContent=profile.bio||"";
-  document.getElementById("profileName").value=profile.full_name||"";
-  document.getElementById("profileUsername").value=profile.username||"";
-  document.getElementById("profileBio").value=profile.bio||"";
-  document.getElementById("profileAvatar").innerHTML=profile.avatar_url?`<img class="avatar large" src="${safe(profile.avatar_url)}">`:safe(initials(profile.full_name));
-  document.getElementById("profileCover").innerHTML=profile.cover_url?`<img src="${safe(profile.cover_url)}">`:"";
-  loadPosts("myPosts",user.id);
+ const {data,error}=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();
+ if(error)return msg(error.message);
+ profile=data||profile;
+ document.getElementById("profileNameDisplay").textContent=profile.full_name||"";
+ document.getElementById("profileUsernameDisplay").textContent="@"+(profile.username||"");
+ document.getElementById("profileBioDisplay").textContent=profile.bio||"";
+ document.getElementById("profileName").value=profile.full_name||"";
+ document.getElementById("profileUsername").value=profile.username||"";
+ document.getElementById("profileBio").value=profile.bio||"";
+ document.getElementById("profileAvatar").innerHTML=profile.avatar_url?`<img class="avatar large" src="${safe(profile.avatar_url)}">`:safe(initials(profile.full_name));
+ document.getElementById("profileCover").innerHTML=profile.cover_url?`<img src="${safe(profile.cover_url)}">`:"";
+ loadPosts("myPosts",user.id);
 }
 async function saveProfile(){
-  try{
-    let avatar_url=profile?.avatar_url||null;
-    let cover_url=profile?.cover_url||null;
-    const avatar=document.getElementById("avatarFile").files[0];
-    const cover=document.getElementById("coverFile").files[0];
-    if(avatar)avatar_url=await uploadFile(avatar);
-    if(cover)cover_url=await uploadFile(cover);
-    const updates={
-      full_name:document.getElementById("profileName").value.trim(),
-      username:document.getElementById("profileUsername").value.trim(),
-      bio:document.getElementById("profileBio").value.trim(),
-      avatar_url,cover_url
-    };
-    const {data,error}=await db.from("profiles").update(updates).eq("id",user.id).select().single();
-    if(error)throw error;
-    profile=data;
-    msg("Profile محفوظ ہو گیا");
-    loadProfile();
-  }catch(e){msg(e.message)}
+ try{
+  let avatar_url=profile?.avatar_url||null,cover_url=profile?.cover_url||null;
+  const avatar=document.getElementById("avatarFile").files[0],cover=document.getElementById("coverFile").files[0];
+  if(avatar)avatar_url=await uploadFile(avatar);
+  if(cover)cover_url=await uploadFile(cover);
+  const updates={
+   full_name:document.getElementById("profileName").value.trim(),
+   username:document.getElementById("profileUsername").value.trim(),
+   bio:document.getElementById("profileBio").value.trim(),avatar_url,cover_url
+  };
+  const {data,error}=await db.from("profiles").update(updates).eq("id",user.id).select().single();
+  if(error)throw error;profile=data;msg("Profile محفوظ ہو گیا");loadProfile();
+ }catch(e){msg(e.message)}
 }
-
-/* STORIES: posts table میں محفوظ ہوتی ہیں اور 24 گھنٹے بعد feed سے چھپ جاتی ہیں */
 function openStoryCreator(){
-  document.getElementById("storyCreator").style.display="flex";
-  document.getElementById("storyFile").value="";
-  document.getElementById("storyText").value="";
+ document.getElementById("storyCreator").classList.remove("hidden");
+ document.getElementById("storyFile").value="";document.getElementById("storyText").value="";
 }
-function closeStoryCreator(){document.getElementById("storyCreator").style.display="none"}
+function closeStoryCreator(){document.getElementById("storyCreator").classList.add("hidden")}
 async function createStory(){
-  const file=document.getElementById("storyFile").files[0];
-  const caption=document.getElementById("storyText").value.trim();
-  if(!file&&!caption)return msg("Story کے لیے تصویر، ویڈیو یا تحریر منتخب کریں");
-  try{
-    let media_url=null;
-    if(file)media_url=await uploadFile(file);
-    const {error}=await db.from("posts").insert({
-      user_id:user.id,
-      content:STORY_TAG+caption,
-      media_url,
-      media_type:file?(file.type.startsWith("video")?"video":"image"):null,
-      privacy:"public"
-    });
-    if(error)throw error;
-    closeStoryCreator();
-    msg("Story شیئر ہو گئی");
-    loadStories();
-  }catch(e){msg(e.message)}
+ const file=document.getElementById("storyFile").files[0],caption=document.getElementById("storyText").value.trim();
+ if(!file&&!caption)return msg("Story کے لیے تصویر، ویڈیو یا تحریر منتخب کریں");
+ try{
+  let media_url=null;if(file)media_url=await uploadFile(file);
+  const {error}=await db.from("posts").insert({
+   user_id:user.id,content:STORY_TAG+caption,media_url,
+   media_type:file?(file.type.startsWith("video")?"video":"image"):null,privacy:"public"
+  });
+  if(error)throw error;
+  closeStoryCreator();msg("Story شیئر ہو گئی");loadStories();
+ }catch(e){msg(e.message)}
 }
 async function loadStories(){
-  const el=document.getElementById("stories");
-  if(!el)return;
-  const {data,error}=await db.from("posts").select("*").like("content",STORY_TAG+"%").gte("created_at",new Date(Date.now()-86400000).toISOString()).order("created_at",{ascending:false}).limit(50);
-  el.innerHTML=`<div class="story create-story" onclick="openStoryCreator()"><b>+</b>Create Story</div>`;
-  if(error){console.log(error.message);return}
-  for(const s of data||[]){
-    const {data:p}=await db.from("profiles").select("*").eq("id",s.user_id).maybeSingle();
-    const tile=document.createElement("div");
-    tile.className="story";
-    const media=s.media_url?(s.media_type==="video"?`<video muted playsinline src="${safe(s.media_url)}"></video>`:`<img src="${safe(s.media_url)}">`):`<div style="height:100%;background:linear-gradient(140deg,#3157b7,#9b4bc5);display:grid;place-items:center;color:white;padding:10px;text-align:center">${safe(cleanStoryText(s))}</div>`;
-    tile.innerHTML=media+`<div class="story-name">${safe(p?.full_name||"Member")}</div>`;
-    tile.onclick=()=>viewStory(s,p);
-    el.appendChild(tile);
-  }
+ const el=document.getElementById("stories");if(!el)return;
+ const {data,error}=await db.from("posts").select("*").like("content",STORY_TAG+"%").gte("created_at",new Date(Date.now()-86400000).toISOString()).order("created_at",{ascending:false}).limit(50);
+ el.innerHTML=`<div class="story create-story" onclick="openStoryCreator()"><b>+</b>Create Story</div>`;
+ if(error){console.log(error.message);return}
+ for(const s of data||[]){
+  const {data:p}=await db.from("profiles").select("*").eq("id",s.user_id).maybeSingle();
+  const tile=document.createElement("div");tile.className="story";
+  const media=s.media_url?(s.media_type==="video"?`<video muted playsinline src="${safe(s.media_url)}"></video>`:`<img src="${safe(s.media_url)}">`):`<div style="height:100%;background:linear-gradient(140deg,#3157b7,#9b4bc5);display:grid;place-items:center;color:white;padding:10px;text-align:center">${safe(cleanStoryText(s))}</div>`;
+  tile.innerHTML=media+`<div class="story-name">${safe(p?.full_name||"Member")}</div>`;
+  tile.onclick=()=>viewStory(s,p);el.appendChild(tile);
+ }
 }
 function viewStory(s,p){
-  document.getElementById("storyOwner").textContent=p?.full_name||"MK Member";
-  document.getElementById("storyCaption").textContent=cleanStoryText(s);
-  const content=document.getElementById("storyContent");
-  if(s.media_url){
-    content.innerHTML=s.media_type==="video"
-      ?`<video src="${safe(s.media_url)}" autoplay controls playsinline></video>`
-      :`<img src="${safe(s.media_url)}">`;
-  }else{
-    content.innerHTML=`<div style="height:100%;display:grid;place-items:center;padding:25px;text-align:center;color:white;font-size:25px;background:linear-gradient(140deg,#3157b7,#9b4bc5)">${safe(cleanStoryText(s))}</div>`;
-  }
-  document.getElementById("storyViewer").classList.remove("hidden");
+ document.getElementById("storyOwner").textContent=p?.full_name||"MK Member";
+ document.getElementById("storyCaption").textContent=cleanStoryText(s);
+ const content=document.getElementById("storyContent");
+ if(s.media_url)content.innerHTML=s.media_type==="video"?`<video src="${safe(s.media_url)}" autoplay controls playsinline></video>`:`<img src="${safe(s.media_url)}">`;
+ else content.innerHTML=`<div style="height:100%;display:grid;place-items:center;padding:25px;text-align:center;color:white;font-size:25px;background:linear-gradient(140deg,#3157b7,#9b4bc5)">${safe(cleanStoryText(s))}</div>`;
+ document.getElementById("storyViewer").classList.remove("hidden");
 }
 function closeStory(){
-  document.getElementById("storyViewer").classList.add("hidden");
-  document.getElementById("storyContent").innerHTML="";
+ document.getElementById("storyViewer").classList.add("hidden");
+ document.getElementById("storyContent").innerHTML="";
 }
 db.auth.getSession().then(async({data,error})=>{
-  if(error){msg(error.message);return}
-  if(data.session)await startApp(data.session.user);
+ if(error){msg(error.message);return}
+ if(data.session)await startApp(data.session.user);
 });
 db.auth.onAuthStateChange(async(event,session)=>{
-  if(event==="SIGNED_IN"&&session&&!user)await startApp(session.user);
-  if(event==="SIGNED_OUT"){user=null;profile=null}
+ if(event==="SIGNED_IN"&&session&&!user)await startApp(session.user);
+ if(event==="SIGNED_OUT"){user=null;profile=null}
 });
 if("serviceWorker" in navigator){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+ window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 }
 </script>
 </body>

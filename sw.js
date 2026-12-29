@@ -1,10 +1,12 @@
-const CACHE_NAME = "mk-social-v2";
+const CACHE_NAME = "mk-social-v3";
 
 const APP_SHELL = [
-  "/mk-social-network/",
-  "/mk-social-network/index.html",
-  "/mk-social-network/manifest.json",
-  "/mk-social-network/mk-icon.svg"
+  "/",
+  "/index.html",
+  "/manifest.json",
+  "/mk-icon.svg",
+  "/icon-192.png",
+  "/icon-512.png"
 ];
 
 self.addEventListener("install", event => {
@@ -19,9 +21,7 @@ self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys().then(keys =>
       Promise.all(
-        keys
-          .filter(key => key !== CACHE_NAME)
-          .map(key => caches.delete(key))
+        keys.map(key => caches.delete(key))
       )
     ).then(() => self.clients.claim())
   );
@@ -37,16 +37,7 @@ self.addEventListener("fetch", event => {
   if (event.request.mode === "navigate") {
     event.respondWith(
       fetch(event.request).catch(() =>
-        caches.match("/mk-social-network/index.html")
-      )
-    );
-    return;
-  }
-
-  if (url.pathname.startsWith("/mk-social-network/")) {
-    event.respondWith(
-      caches.match(event.request).then(cached =>
-        cached || fetch(event.request)
+        caches.match("/")
       )
     );
   }

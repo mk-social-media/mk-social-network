@@ -276,117 +276,156 @@ margin-top:-58px;
 
 <section id="app" class="hidden">
 
-<div class="card">
-<strong id="welcome"></strong>
-<div class="tabs">
-<button onclick="show('feed')">Home</button>
-<button onclick="show('people')">People</button>
-<button onclick="show('friends')">Friends</button>
-<button onclick="show('messages')">Messages</button>
-<button onclick="show('alerts')">Notifications</button>
-<button onclick="show('groups')">Groups</button>
-<button onclick="show('profile')">Profile</button>
+<div class="mk-top">
+  <div class="mk-brand">MK</div>
+  <div class="mk-top-actions">
+    <button class="mk-circle" onclick="show('people')">🔍</button>
+    <button class="mk-circle" onclick="show('messages')">💬</button>
+    <button class="mk-circle" onclick="show('alerts')">🔔</button>
+  </div>
 </div>
+
+<div class="mk-welcome">
+  <strong id="welcome"></strong>
+</div>
+
+<div class="mk-navigation">
+  <button onclick="show('feed')">🏠<span>Home</span></button>
+  <button onclick="show('people')">👥<span>Friends</span></button>
+  <button onclick="show('messages')">💬<span>Messages</span></button>
+  <button onclick="show('alerts')">🔔<span>Alerts</span></button>
+  <button onclick="show('profile')">👤<span>Profile</span></button>
 </div>
 
 <div id="feed" class="page">
-<div class="card">
-<h3>Create a Post</h3>
-<textarea id="postText" placeholder="What's on your mind?"></textarea>
-<input type="file" id="mediaFile" accept="image/*,video/*">
-<select id="privacy">
-<option value="public">Public</option>
-<option value="friends">Friends</option>
-<option value="private">Only me</option>
-</select>
-<button onclick="createPost()">Publish Post</button>
-</div>
-<div id="posts"></div>
+
+  <div class="mk-stories">
+    <div class="mk-story mk-create-story">
+      <div class="mk-story-photo">＋</div>
+      <strong>Create Story</strong>
+    </div>
+    <div class="mk-story">
+      <div class="mk-story-photo">👤</div>
+      <strong>MK Member</strong>
+    </div>
+    <div class="mk-story">
+      <div class="mk-story-photo">🌄</div>
+      <strong>Friends</strong>
+    </div>
+    <div class="mk-story">
+      <div class="mk-story-photo">📷</div>
+      <strong>Moments</strong>
+    </div>
+  </div>
+
+  <div class="card mk-composer">
+    <div class="mk-composer-top">
+      <div class="mk-avatar">👤</div>
+      <textarea id="postText" placeholder="What's on your mind?"></textarea>
+    </div>
+    <input type="file" id="mediaFile" accept="image/*,video/*">
+    <select id="privacy">
+      <option value="public">🌍 Public</option>
+      <option value="friends">👥 Friends</option>
+      <option value="private">🔒 Only me</option>
+    </select>
+    <button class="mk-publish" onclick="createPost()">＋ Publish Post</button>
+  </div>
+
+  <div id="posts"></div>
 </div>
 
 <div id="people" class="page hidden">
-<div class="card">
-<h3>Find People</h3>
-<input id="peopleSearch" placeholder="Search name or username">
-<button onclick="searchPeople()">Search</button>
-<div id="peopleResults"></div>
-</div>
+  <div class="card">
+    <h3>Find People</h3>
+    <input id="peopleSearch" placeholder="Search name or username">
+    <button onclick="searchPeople()">Search</button>
+    <div id="peopleResults"></div>
+  </div>
 </div>
 
 <div id="friends" class="page hidden">
-<div class="card">
-<h3>Friend Requests</h3>
-<div id="requests"></div>
-</div>
-<div class="card">
-<h3>My Friends</h3>
-<div id="friendList"></div>
-</div>
-<div class="card">
-<h3>Following</h3>
-<div id="followingList"></div>
-</div>
+  <div class="card">
+    <h3>Friend Requests</h3>
+    <div id="requests"></div>
+  </div>
+  <div class="card">
+    <h3>My Friends</h3>
+    <div id="friendList"></div>
+  </div>
+  <div class="card">
+    <h3>Following</h3>
+    <div id="followingList"></div>
+  </div>
 </div>
 
 <div id="messages" class="page hidden">
-<div class="card">
-<h3>Private Messages</h3>
-<input id="messageUser" placeholder="Receiver user ID">
-<textarea id="messageText" placeholder="Write a message"></textarea>
-<button onclick="sendMessage()">Send Message</button>
-<button class="secondary" onclick="loadMessages()">Refresh Messages</button>
-<div id="messageList"></div>
-</div>
+  <div class="card">
+    <h3>Messages</h3>
+    <input id="messageUser" placeholder="Receiver user ID">
+    <textarea id="messageText" placeholder="Write a message"></textarea>
+    <button onclick="sendMessage()">Send Message</button>
+    <button class="secondary" onclick="loadMessages()">Refresh Messages</button>
+    <div id="messageList"></div>
+  </div>
 </div>
 
 <div id="alerts" class="page hidden">
-<div class="card">
-<h3>Notifications</h3>
-<div id="notificationList"></div>
-</div>
+  <div class="card">
+    <h3>Notifications</h3>
+    <div id="notificationList"></div>
+  </div>
 </div>
 
 <div id="groups" class="page hidden">
-<div class="card">
-<h3>Create Group</h3>
-<input id="groupName" placeholder="Group name">
-<textarea id="groupDescription" placeholder="Group description"></textarea>
-<button onclick="createGroup()">Create Group</button>
-</div>
-<div id="groupList"></div>
+  <div class="card">
+    <h3>Create Group</h3>
+    <input id="groupName" placeholder="Group name">
+    <textarea id="groupDescription" placeholder="Group description"></textarea>
+    <button onclick="createGroup()">Create Group</button>
+  </div>
+  <div id="groupList"></div>
 </div>
 
 <div id="profile" class="page hidden">
-<div class="card">
-<div id="profileInfo"></div>
-<div class="profile-edit">
-<h3>Edit My Profile</h3>
-<input id="profileName" placeholder="Full name">
-<input id="profileUsername" placeholder="Username">
-<textarea id="profileBio" placeholder="About me"></textarea>
-<label>Profile photo</label>
-<input type="file" id="avatarFile" accept="image/*">
-<label>Cover photo</label>
-<input type="file" id="coverFile" accept="image/*">
-<button onclick="saveProfile()">Save Profile</button>
-</div>
-</div>
-<div class="card">
-<h3>My Posts</h3>
-<div id="myPosts"></div>
-</div>
+  <div class="card">
+    <div id="profileInfo"></div>
+    <div class="profile-edit">
+      <h3>Edit My Profile</h3>
+      <input id="profileName" placeholder="Full name">
+      <input id="profileUsername" placeholder="Username">
+      <textarea id="profileBio" placeholder="About me"></textarea>
+      <label>Profile photo</label>
+      <input type="file" id="avatarFile" accept="image/*">
+      <label>Cover photo</label>
+      <input type="file" id="coverFile" accept="image/*">
+      <button onclick="saveProfile()">Save Profile</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>My Posts</h3>
+    <div id="myPosts"></div>
+  </div>
 </div>
 
 <div id="memberProfile" class="page hidden">
-<div class="card">
-<button class="secondary" onclick="show('people')">← Back to People</button>
-<div id="memberProfileInfo"></div>
-<div id="memberProfileActions"></div>
+  <div class="card">
+    <button class="secondary" onclick="show('people')">← Back to People</button>
+    <div id="memberProfileInfo"></div>
+    <div id="memberProfileActions"></div>
+  </div>
+  <div class="card">
+    <h3>Public Posts</h3>
+    <div id="memberPosts"></div>
+  </div>
 </div>
-<div class="card">
-<h3>Public Posts</h3>
-<div id="memberPosts"></div>
-</div>
+
+<div class="mk-bottom-nav">
+  <button onclick="show('feed')">🏠<span>Home</span></button>
+  <button onclick="show('people')">👥<span>Friends</span></button>
+  <button onclick="show('groups')">🎬<span>Groups</span></button>
+  <button onclick="show('alerts')">🔔<span>Alerts</span></button>
+  <button onclick="show('profile')">👤<span>Profile</span></button>
 </div>
 
 </section>

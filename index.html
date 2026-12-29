@@ -1,1485 +1,816 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ur">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#1877f2">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="icon" href="./mk-icon.svg" type="image/svg+xml">
 <title>MK Social Network</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./mk-icon.svg">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-/* MK FACEBOOK STYLE */
-:root{
---blue:#0866ff;
---bg:#f0f2f5;
---card:#fff;
---text:#1c1e21;
---muted:#65676b;
-}
-
-body{
-margin:0;
-background:#f0f2f5;
-font-family:Arial,sans-serif;
-color:#1c1e21;
-}
-
-header{
-height:58px;
-background:#fff;
-padding:0 16px;
-position:sticky;
-top:0;
-z-index:100;
-box-shadow:0 1px 3px #0002;
-}
-
-header h2{
-color:#0866ff;
-font-size:27px;
-font-weight:900;
-}
-
-main{
-max-width:680px;
-margin:12px auto;
-padding:0 10px 90px;
-}
-
-.card{
-background:#fff;
-border-radius:12px;
-padding:15px;
-margin-bottom:12px;
-box-shadow:0 1px 2px #0002;
-}
-
-#status{
-background:#fff;
-border-radius:8px;
-margin:8px 0;
-}
-
-#app>.card:first-child{
-padding:10px;
-}
-
-.tabs{
-display:flex;
-gap:3px;
-justify-content:space-between;
-}
-
-.tabs button{
-flex:1;
-min-width:0;
-background:#fff;
-color:#65676b;
-border-radius:8px;
-padding:13px 4px;
-font-size:13px;
-font-weight:700;
-border-bottom:3px solid transparent;
-}
-
-.tabs button:hover{
-background:#f0f2f5;
-color:#0866ff;
-}
-
-.tabs button:focus{
-color:#0866ff;
-border-bottom-color:#0866ff;
-}
-
-#feed>.card:first-child{
-padding:16px;
-}
-
-#feed h3{
-font-size:19px;
-margin:0 0 14px;
-}
-
-#postText{
-background:#f0f2f5;
-border:0;
-border-radius:22px;
-padding:15px;
-min-height:65px;
-}
-
-button{
-border-radius:8px;
-font-size:14px;
-font-weight:700;
-}
-
-button.secondary{
-background:#e4e6eb;
-color:#1c1e21;
-}
-
-#posts>.card{
-padding:16px;
-border-radius:12px;
-}
-
-.posthead{
-padding-bottom:12px;
-border-bottom:1px solid #eee;
-}
-
-.posthead strong{
-font-size:16px;
-}
-
-.postmedia{
-width:100%;
-max-height:550px;
-object-fit:contain;
-border-radius:8px;
-margin-top:12px;
-}
-
-#posts button{
-margin:5px 2px;
-}
-
-.person{
-padding:14px;
-border-bottom:1px solid #eee;
-}
-
-.profile-cover{
-border-radius:10px;
-}
-
-.profile-avatar{
-border:5px solid #fff;
-}
-
-input,textarea,select{
-border-radius:10px;
-}
-
-@media(max-width:600px){
-
-header{
-height:54px;
-padding:0 12px;
-}
-
-header h2{
-font-size:22px;
-}
-
-main{
-margin:7px auto;
-padding:0 7px 85px;
-}
-
-#app>.card:first-child{
-position:relative;
-}
-
-.tabs{
-position:fixed;
-bottom:0;
-left:0;
-right:0;
-z-index:200;
-background:#fff;
-padding:5px 2px;
-box-shadow:0 -2px 8px #0002;
-display:flex;
-gap:0;
-overflow-x:auto;
-}
-
-.tabs button{
-flex:0 0 auto;
-min-width:67px;
-padding:10px 4px;
-font-size:11px;
-border-radius:6px;
-}
-
-.tabs button:nth-child(1)::before,
-.tabs button:nth-child(2)::before,
-.tabs button:nth-child(3)::before,
-.tabs button:nth-child(4)::before,
-.tabs button:nth-child(5)::before,
-.tabs button:nth-child(6)::before,
-.tabs button:nth-child(7)::before{
-display:block;
-font-size:21px;
-margin-bottom:4px;
-}
-
-.card{
-padding:12px;
-margin-bottom:9px;
-}
-
-#posts>.card{
-padding:13px;
-}
-
-#posts button{
-font-size:12px;
-padding:9px;
-}
-
-.profile-cover{
-height:180px;
-}
-
-.profile-avatar{
-width:115px;
-height:115px;
-}
-
-.profile-avatar-wrap{
-margin-top:-58px;
-}
-}
-  /* MK FACEBOOK HOME DESIGN */
-#app{padding-bottom:75px}
-.mk-top{
-display:flex;align-items:center;justify-content:space-between;
-background:#fff;padding:9px 14px;margin:0 -8px 0;
-position:sticky;top:0;z-index:90;
-box-shadow:0 1px 3px #0002;
-}
-.mk-brand{
-font-size:34px;font-weight:900;letter-spacing:-2px;
-color:#0866ff;line-height:1;
-}
-.mk-top-actions{display:flex;gap:9px}
-.mk-circle{
-width:40px;height:40px;padding:0;border-radius:50%;
-background:#e4e6eb;color:#1c1e21;font-size:18px;
-}
-.mk-welcome{padding:10px 5px;color:#65676b;font-size:14px}
-.mk-navigation{
-display:flex;justify-content:space-around;gap:2px;
-background:#fff;border-bottom:1px solid #ddd;
-margin:0 -8px 10px;padding:5px 2px;
-}
-.mk-navigation button{
-flex:1;background:#fff;color:#65676b;padding:8px 2px;
-font-size:12px;display:flex;flex-direction:column;
-align-items:center;gap:3px;
-}
-.mk-navigation button:first-child{color:#0866ff;border-bottom:3px solid #0866ff}
-.mk-navigation button span{font-size:11px}
-.mk-stories{
-display:flex;gap:9px;overflow-x:auto;padding:5px 2px 12px;
-margin-bottom:5px;
-}
-.mk-story{
-flex:0 0 105px;height:165px;background:#fff;border-radius:12px;
-overflow:hidden;position:relative;box-shadow:0 1px 3px #0002;
-display:flex;flex-direction:column;justify-content:flex-end;
-}
-.mk-story-photo{
-position:absolute;inset:0 0 35px;
-background:linear-gradient(145deg,#1877f2,#8e44ad);
-display:flex;align-items:center;justify-content:center;
-color:#fff;font-size:36px;
-}
-.mk-story strong{
-position:relative;background:#fff;padding:8px 4px;
-font-size:11px;text-align:center;white-space:nowrap;
-}
-.mk-create-story .mk-story-photo{
-background:linear-gradient(145deg,#dbeafe,#93c5fd);color:#0866ff;
-}
-.mk-composer{padding:13px}
-.mk-composer-top{display:flex;align-items:center;gap:10px}
-.mk-avatar{
-flex:0 0 42px;height:42px;border-radius:50%;
-background:#e4e6eb;display:flex;align-items:center;
-justify-content:center;font-size:23px;
-}
-.mk-composer-top textarea{
-flex:1;width:100%;margin:0;min-height:48px;
-border:0;border-radius:25px;background:#f0f2f5;padding:14px;
-}
-.mk-composer input[type=file]{font-size:12px}
-.mk-publish{width:100%;margin-top:7px}
-.mk-bottom-nav{display:none}
-#posts>.card{background:#fff;border-radius:10px}
-@media(max-width:600px){
-main{margin:0 auto;padding:0 8px 90px}
-.mk-top{margin:0 -8px;padding:8px 13px}
-.mk-brand{font-size:31px}
-.mk-navigation{display:none}
-.mk-bottom-nav{
-display:flex;position:fixed;bottom:0;left:0;right:0;
-z-index:300;background:#fff;border-top:1px solid #ddd;
-justify-content:space-around;padding:5px 2px calc(5px + env(safe-area-inset-bottom));
-box-shadow:0 -2px 8px #0001;
-}
-.mk-bottom-nav button{
-flex:1;background:#fff;color:#65676b;padding:5px 1px;
-display:flex;flex-direction:column;align-items:center;gap:3px;
-font-size:20px;
-}
-.mk-bottom-nav button span{font-size:10px}
-.mk-stories{gap:8px}
-.mk-story{flex-basis:100px;height:155px}
-.mk-composer{padding:11px}
-  }
-  body:has(#app:not(.hidden)) #auth{display:none!important}
-  @media(max-width:600px){
-.mk-navigation{display:flex!important}
-.mk-bottom-nav{display:none!important}
-  }
-  #app .mk-navigation{display:flex!important}
-#app .mk-bottom-nav{display:none!important}
+*{box-sizing:border-box}
+:root{--blue:#0866ff;--bg:#f0f2f5;--card:#fff;--text:#1c1e21;--muted:#65676b;--line:#dddfe2}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:8px;padding:10px 14px;font-weight:600}
+button:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:var(--blue);color:white}
+.secondary{background:#e4e6eb;color:#202124}
+.danger{background:#fa383e;color:white}
 .hidden{display:none!important}
+header{height:58px;background:white;display:flex;align-items:center;justify-content:space-between;padding:0 16px;box-shadow:0 1px 3px #0002;position:sticky;top:0;z-index:20}
+.logo{font-size:23px;font-weight:800;color:var(--blue)}
+.header-actions{display:flex;gap:8px}
+.header-actions button{background:#e4e6eb;border-radius:50%;width:40px;height:40px;padding:0}
+#auth{max-width:420px;margin:55px auto;padding:24px;background:white;border-radius:12px;box-shadow:0 2px 12px #0001}
+#auth h2{text-align:center;color:var(--blue)}
+.field{width:100%;padding:13px;margin:7px 0;border:1px solid var(--line);border-radius:8px;background:white}
+#app{max-width:1250px;margin:auto;padding:16px;display:grid;grid-template-columns:220px minmax(300px,650px) 260px;gap:18px}
+.sidebar,.rightbar{position:sticky;top:75px;align-self:start}
+.side-link{padding:13px;border-radius:8px;margin-bottom:5px;cursor:pointer;font-weight:600}
+.side-link:hover,.side-link.active{background:#e4e6eb}
+.card{background:white;border-radius:12px;padding:15px;margin-bottom:14px;box-shadow:0 1px 2px #0001}
+.card-title{font-size:18px;font-weight:700;margin-bottom:12px}
+.muted{color:var(--muted);font-size:13px}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#dce6f7;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#1763c6;flex-shrink:0}
+.avatar.large{width:90px;height:90px;font-size:28px}
+textarea{resize:vertical;min-height:75px}
+.post{padding:0;overflow:hidden}
+.post-head{padding:14px;display:flex;align-items:center;gap:10px}
+.post-body{padding:0 14px 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.post-media{width:100%;max-height:600px;object-fit:contain;background:#111}
+.post-actions{display:flex;gap:5px;padding:8px 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.post-actions button{flex:1;background:white;color:var(--muted);padding:9px 3px}
+.post-actions button:hover{background:#f0f2f5}
+.comment{padding:8px 12px;background:#f0f2f5;border-radius:15px;margin:6px 0;font-size:14px}
+.comment-form{display:flex;gap:6px;margin-top:8px}
+.comment-form input{min-width:0;flex:1;border:0;background:#f0f2f5;border-radius:20px;padding:10px}
+.stories{display:flex;gap:10px;overflow-x:auto;padding:4px 0 12px}
+.story{min-width:105px;width:105px;height:160px;border-radius:12px;overflow:hidden;position:relative;background:#dbeafe;cursor:pointer;flex-shrink:0}
+.story img,.story video{width:100%;height:100%;object-fit:cover}
+.story-name{position:absolute;bottom:0;left:0;right:0;color:white;padding:22px 7px 8px;background:linear-gradient(transparent,#000b);font-size:12px;font-weight:bold}
+.create-story{display:flex;align-items:center;justify-content:center;flex-direction:column;background:#e7f0ff;color:var(--blue);font-weight:bold}
+.create-story b{font-size:30px;background:white;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;margin-bottom:8px}
+.person{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.person:last-child{border:0}
+.person-info{flex:1;min-width:0}
+.person-info strong{display:block;overflow-wrap:anywhere}
+.small-btn{padding:7px 10px;font-size:12px}
+.nav-bottom{display:none}
+#profileCover{height:190px;background:linear-gradient(120deg,#0866ff,#78b5ff);border-radius:12px;overflow:hidden;background-size:cover;background-position:center}
+#profileCover img{width:100%;height:100%;object-fit:cover}
+.profile-top{padding:0 18px 15px;display:flex;align-items:end;gap:15px}
+#profileAvatar{margin-top:-45px;border:4px solid white}
+#notice{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#222;color:white;padding:12px 18px;border-radius:10px;z-index:100;display:none;max-width:90%;text-align:center}
+#storyViewer{position:fixed;inset:0;background:#000e;z-index:60;display:flex;align-items:center;justify-content:center;padding:15px}
+.story-view-box{position:relative;width:min(420px,100%);height:min(750px,90vh);background:#111;border-radius:12px;overflow:hidden;color:white}
+.story-view-box img,.story-view-box video{width:100%;height:100%;object-fit:contain}
+.story-view-top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;z-index:2}
+.story-view-caption{position:absolute;bottom:20px;left:15px;right:15px;text-align:center;text-shadow:0 1px 5px black}
+@media(max-width:900px){
+#app{grid-template-columns:1fr;max-width:680px;padding:10px}
+.sidebar,.rightbar{display:none}
+.nav-bottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:white;box-shadow:0 -1px 5px #0002;justify-content:space-around;padding:7px 2px calc(7px + env(safe-area-inset-bottom));z-index:30}
+.nav-bottom button{background:white;color:#555;padding:8px 5px;font-size:11px;flex:1}
+.nav-bottom button.active{color:var(--blue)}
+body{padding-bottom:65px}
+header{padding:0 10px}
+}
+@media(min-width:901px){#app{padding-top:20px}}
 </style>
 </head>
 
 <body>
+
 <header>
-<h2>MK Social Network</h2>
-<div>
-<button onclick="setLang()" class="secondary">اردو / EN</button>
-<button onclick="logout()" id="logoutBtn" class="hidden">Logout</button>
-</div>
+  <div class="logo">MK Social</div>
+  <div class="header-actions">
+    <button onclick="go('people')" title="Search">🔍</button>
+    <button onclick="go('messages')" title="Messages">💬</button>
+    <button onclick="go('notifications')" title="Notifications">🔔</button>
+    <button id="logoutBtn" class="hidden" onclick="logout()" title="Logout">↪</button>
+  </div>
 </header>
 
-<main>
-<div id="status">MK Social Network میں خوش آمدید</div>
-
-<section id="auth" class="card">
-<h3>Login / Create Account</h3>
-<input id="email" type="email" placeholder="Email address">
-<input id="password" type="password" placeholder="Password">
-<input id="fullname" placeholder="Full name (for signup)">
-<input id="username" placeholder="Username (for signup)">
-<button onclick="signup()">Create Account</button>
-<button onclick="login()">Login</button>
-<button class="secondary" onclick="resetPassword()">Forgot password?</button>
+<section id="auth">
+  <h2>MK Social Network</h2>
+  <p class="muted" style="text-align:center">دوستوں سے جڑیں، پوسٹس اور اسٹوریز شیئر کریں</p>
+  <div id="signupFields">
+    <input id="fullname" class="field" placeholder="Full name">
+    <input id="username" class="field" placeholder="Username">
+  </div>
+  <input id="email" class="field" type="email" placeholder="Email address">
+  <input id="password" class="field" type="password" placeholder="Password">
+  <button class="primary" style="width:100%;margin-top:8px" onclick="login()">Login</button>
+  <button class="secondary" style="width:100%;margin-top:8px" onclick="signup()">Create new account</button>
+  <button style="width:100%;background:white;color:var(--blue);margin-top:8px" onclick="resetPassword()">Forgot password?</button>
+  <p id="authMessage" class="muted"></p>
 </section>
 
-<section id="app" class="hidden">
+<div id="app" class="hidden">
 
-<div class="mk-top">
-  <div class="mk-brand">MK</div>
-  <div class="mk-top-actions">
-    <button class="mk-circle" onclick="show('people')">🔍</button>
-    <button class="mk-circle" onclick="show('messages')">💬</button>
-    <button class="mk-circle" onclick="show('alerts')">🔔</button>
+  <aside class="sidebar">
+    <div class="card">
+      <div class="side-link active" onclick="go('home')">🏠 Home</div>
+      <div class="side-link" onclick="go('friends')">👥 Friends</div>
+      <div class="side-link" onclick="go('people')">🔍 Find People</div>
+      <div class="side-link" onclick="go('messages')">💬 Messages</div>
+      <div class="side-link" onclick="go('notifications')">🔔 Notifications</div>
+      <div class="side-link" onclick="go('groups')">👨‍👩‍👧 Groups</div>
+      <div class="side-link" onclick="go('profile')">👤 My Profile</div>
+    </div>
+    <div class="card">
+      <div class="muted">MK Social Network</div>
+      <p class="muted">Connect with your friends.</p>
+    </div>
+  </aside>
+
+  <main>
+
+    <section id="page-home">
+      <div class="card">
+        <div class="card-title">Stories</div>
+        <div class="stories" id="stories">
+          <div class="story create-story" onclick="openStoryCreator()"><b>+</b>Create Story</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <div class="avatar" id="composerAvatar">M</div>
+          <textarea id="postText" class="field" style="margin:0;border-radius:22px;min-height:48px" placeholder="What's on your mind?"></textarea>
+        </div>
+        <div class="row between" style="margin-top:12px;flex-wrap:wrap">
+          <label class="secondary small-btn">📷 Photo / Video
+            <input id="mediaFile" type="file" accept="image/*,video/*" hidden>
+          </label>
+          <select id="privacy" class="field" style="width:auto;margin:0;padding:8px">
+            <option value="public">🌍 Public</option>
+            <option value="friends">👥 Friends</option>
+            <option value="private">🔒 Only me</option>
+          </select>
+          <button class="primary" onclick="createPost()">Publish</button>
+        </div>
+        <div id="mediaPreview" class="muted"></div>
+      </div>
+
+      <div id="posts"></div>
+    </section>
+
+    <section id="page-people" class="hidden">
+      <div class="card">
+        <div class="card-title">Find People</div>
+        <input id="peopleSearch" class="field" placeholder="Search by name or username" oninput="searchPeople()">
+        <div id="peopleResults"></div>
+      </div>
+    </section>
+
+    <section id="page-friends" class="hidden">
+      <div class="card"><div class="card-title">Friend Requests</div><div id="requests"></div></div>
+      <div class="card"><div class="card-title">My Friends</div><div id="friendList"></div></div>
+      <div class="card"><div class="card-title">Following</div><div id="followingList"></div></div>
+    </section>
+
+    <section id="page-messages" class="hidden">
+      <div class="card">
+        <div class="card-title">Messages</div>
+        <input id="messageUser" class="field" placeholder="Receiver user ID">
+        <div id="messageList"></div>
+        <div class="comment-form">
+          <input id="messageText" placeholder="Write a message...">
+          <button class="primary" onclick="sendMessage()">Send</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-notifications" class="hidden">
+      <div class="card"><div class="card-title">Notifications</div><div id="notificationList"></div></div>
+    </section>
+
+    <section id="page-groups" class="hidden">
+      <div class="card">
+        <div class="card-title">Create Group</div>
+        <input id="groupName" class="field" placeholder="Group name">
+        <textarea id="groupDescription" class="field" placeholder="Description"></textarea>
+        <button class="primary" onclick="createGroup()">Create Group</button>
+      </div>
+      <div class="card"><div class="card-title">Groups</div><div id="groupList"></div></div>
+    </section>
+
+    <section id="page-profile" class="hidden">
+      <div class="card">
+        <div id="profileCover"></div>
+        <div class="profile-top">
+          <div class="avatar large" id="profileAvatar">M</div>
+          <div style="padding-bottom:8px">
+            <h2 id="profileNameDisplay" style="margin:0">My Profile</h2>
+            <div class="muted" id="profileUsernameDisplay"></div>
+          </div>
+        </div>
+        <p id="profileBioDisplay" style="padding:0 18px"></p>
+      </div>
+      <div class="card">
+        <div class="card-title">Edit Profile</div>
+        <input id="profileName" class="field" placeholder="Full name">
+        <input id="profileUsername" class="field" placeholder="Username">
+        <textarea id="profileBio" class="field" placeholder="About you"></textarea>
+        <label class="muted">Profile photo</label>
+        <input id="avatarFile" class="field" type="file" accept="image/*">
+        <label class="muted">Cover photo</label>
+        <input id="coverFile" class="field" type="file" accept="image/*">
+        <button class="primary" onclick="saveProfile()">Save Profile</button>
+      </div>
+      <div class="card"><div class="card-title">My Posts</div><div id="myPosts"></div></div>
+    </section>
+
+    <section id="page-member" class="hidden">
+      <div class="card">
+        <div class="card-title">Member Profile</div>
+        <div id="memberProfileInfo"></div>
+        <div id="memberProfileActions" class="row" style="flex-wrap:wrap;margin-top:12px"></div>
+      </div>
+      <div id="memberPosts"></div>
+    </section>
+
+  </main>
+
+  <aside class="rightbar">
+    <div class="card">
+      <div class="card-title">People</div>
+      <div id="suggestedPeople"></div>
+      <button class="secondary" style="width:100%;margin-top:8px" onclick="go('people')">Find more people</button>
+    </div>
+  </aside>
+</div>
+
+<nav class="nav-bottom hidden" id="bottomNav">
+  <button onclick="go('home')" class="active">🏠<br>Home</button>
+  <button onclick="go('friends')">👥<br>Friends</button>
+  <button onclick="go('people')">🔍<br>Search</button>
+  <button onclick="go('messages')">💬<br>Messages</button>
+  <button onclick="go('profile')">👤<br>Profile</button>
+</nav>
+
+<div id="notice"></div>
+
+<div id="storyViewer" class="hidden" onclick="if(event.target.id==='storyViewer')closeStory()">
+  <div class="story-view-box">
+    <div class="story-view-top">
+      <span id="storyOwner"></span>
+      <button onclick="closeStory()" class="secondary">✕</button>
+    </div>
+    <div id="storyContent" style="height:100%"></div>
+    <div id="storyCaption" class="story-view-caption"></div>
   </div>
 </div>
 
-<div class="mk-welcome">
-  <strong id="welcome"></strong>
-</div>
-
-<div class="mk-navigation">
-  <button onclick="show('feed')">🏠<span>Home</span></button>
-  <button onclick="show('friends')">👥<span>Friends</span></button>
-  <button onclick="show('messages')">💬<span>Messages</span></button>
-  <button onclick="show('alerts')">🔔<span>Alerts</span></button>
-  <button onclick="show('profile')">👤<span>Profile</span></button>
-</div>
-
-<div id="feed" class="page">
-
-  <div class="mk-stories">
-    <div class="mk-story mk-create-story">
-      <div class="mk-story-photo">＋</div>
+<div id="storyCreator" class="hidden" style="position:fixed;inset:0;background:#0009;z-index:70;display:none;align-items:center;justify-content:center;padding:15px">
+  <div class="card" style="width:min(430px,100%)">
+    <div class="row between">
       <strong>Create Story</strong>
+      <button class="secondary" onclick="closeStoryCreator()">✕</button>
     </div>
-    <div class="mk-story">
-      <div class="mk-story-photo">👤</div>
-      <strong>MK Member</strong>
-    </div>
-    <div class="mk-story">
-      <div class="mk-story-photo">🌄</div>
-      <strong>Friends</strong>
-    </div>
-    <div class="mk-story">
-      <div class="mk-story-photo">📷</div>
-      <strong>Moments</strong>
-    </div>
-  </div>
-
-  <div class="card mk-composer">
-    <div class="mk-composer-top">
-      <div class="mk-avatar">👤</div>
-      <textarea id="postText" placeholder="What's on your mind?"></textarea>
-    </div>
-    <input type="file" id="mediaFile" accept="image/*,video/*">
-    <select id="privacy">
-      <option value="public">🌍 Public</option>
-      <option value="friends">👥 Friends</option>
-      <option value="private">🔒 Only me</option>
-    </select>
-    <button class="mk-publish" onclick="createPost()">＋ Publish Post</button>
-  </div>
-
-  <div id="posts"></div>
-</div>
-
-<div id="people" class="page hidden">
-  <div class="card">
-    <h3>Find People</h3>
-    <input id="peopleSearch" placeholder="Search name or username">
-    <button onclick="searchPeople()">Search</button>
-    <div id="peopleResults"></div>
+    <input id="storyFile" type="file" accept="image/*,video/*" class="field">
+    <textarea id="storyText" class="field" placeholder="Write a caption..."></textarea>
+    <button class="primary" style="width:100%" onclick="createStory()">Share Story</button>
   </div>
 </div>
-
-<div id="friends" class="page hidden">
-  <div class="card">
-    <h3>Friend Requests</h3>
-    <div id="requests"></div>
-  </div>
-  <div class="card">
-    <h3>My Friends</h3>
-    <div id="friendList"></div>
-  </div>
-  <div class="card">
-    <h3>Following</h3>
-    <div id="followingList"></div>
-  </div>
-</div>
-
-<div id="messages" class="page hidden">
-  <div class="card">
-    <h3>Messages</h3>
-    <input id="messageUser" placeholder="Receiver user ID">
-    <textarea id="messageText" placeholder="Write a message"></textarea>
-    <button onclick="sendMessage()">Send Message</button>
-    <button class="secondary" onclick="loadMessages()">Refresh Messages</button>
-    <div id="messageList"></div>
-  </div>
-</div>
-
-<div id="alerts" class="page hidden">
-  <div class="card">
-    <h3>Notifications</h3>
-    <div id="notificationList"></div>
-  </div>
-</div>
-
-<div id="groups" class="page hidden">
-  <div class="card">
-    <h3>Create Group</h3>
-    <input id="groupName" placeholder="Group name">
-    <textarea id="groupDescription" placeholder="Group description"></textarea>
-    <button onclick="createGroup()">Create Group</button>
-  </div>
-  <div id="groupList"></div>
-</div>
-
-<div id="profile" class="page hidden">
-  <div class="card">
-    <div id="profileInfo"></div>
-    <div class="profile-edit">
-      <h3>Edit My Profile</h3>
-      <input id="profileName" placeholder="Full name">
-      <input id="profileUsername" placeholder="Username">
-      <textarea id="profileBio" placeholder="About me"></textarea>
-      <label>Profile photo</label>
-      <input type="file" id="avatarFile" accept="image/*">
-      <label>Cover photo</label>
-      <input type="file" id="coverFile" accept="image/*">
-      <button onclick="saveProfile()">Save Profile</button>
-    </div>
-  </div>
-  <div class="card">
-    <h3>My Posts</h3>
-    <div id="myPosts"></div>
-  </div>
-</div>
-
-<div id="memberProfile" class="page hidden">
-  <div class="card">
-    <button class="secondary" onclick="show('people')">← Back to People</button>
-    <div id="memberProfileInfo"></div>
-    <div id="memberProfileActions"></div>
-  </div>
-  <div class="card">
-    <h3>Public Posts</h3>
-    <div id="memberPosts"></div>
-  </div>
-</div>
-
-<div class="mk-bottom-nav">
-  <button onclick="show('feed')">🏠<span>Home</span></button>
-  <button onclick="show('people')">👥<span>Friends</span></button>
-  <button onclick="show('groups')">🎬<span>Groups</span></button>
-  <button onclick="show('alerts')">🔔<span>Alerts</span></button>
-  <button onclick="show('profile')">👤<span>Profile</span></button>
-</div>
-
-</section>
-</main>
 
 <script>
 const SUPABASE_URL="https://hwakwbupzzojfftlxapa.supabase.co";
 const SUPABASE_KEY="sb_publishable_yniH1jgldjt9RV12sWsXmw_5NNBxA04";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-let user=null,profile=null,lang="en",currentMember=null;
+let user=null,profile=null,currentMember=null;
+const STORY_TAG="[[MK_STORY]]";
 
 function msg(t){
-document.getElementById("status").textContent=t;
+  const n=document.getElementById("notice");
+  n.textContent=t;n.style.display="block";
+  clearTimeout(window.noticeTimer);
+  window.noticeTimer=setTimeout(()=>n.style.display="none",3500);
 }
-
 function safe(v){
-return String(v??"").replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-}[c]));
+  return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-function show(id){
-document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));
-
-const page=document.getElementById(id);
-if(!page)return;
-
-page.classList.remove("hidden");
-
-if(id==="feed")loadPosts();
-if(id==="people")searchPeople();
-if(id==="friends")loadFriends();
-if(id==="alerts")loadNotifications();
-if(id==="profile")loadProfile();
-if(id==="groups")loadGroups();
-if(id==="messages")loadMessages();
+function initials(name){return (name||"MK").trim().slice(0,1).toUpperCase()}
+function avatarHTML(p,size=""){
+  if(p?.avatar_url)return `<img class="avatar ${size}" src="${safe(p.avatar_url)}" alt="">`;
+  return `<div class="avatar ${size}">${safe(initials(p?.full_name))}</div>`;
 }
-
-function setLang(){
-lang=lang==="en"?"ur":"en";
-msg(lang==="ur"?"اردو موڈ منتخب ہے":"English mode selected");
+function timeAgo(date){
+  const seconds=Math.max(0,Math.floor((Date.now()-new Date(date).getTime())/1000));
+  if(seconds<60)return "Just now";
+  if(seconds<3600)return Math.floor(seconds/60)+"m";
+  if(seconds<86400)return Math.floor(seconds/3600)+"h";
+  return Math.floor(seconds/86400)+"d";
 }
-
+function showPage(name){
+  document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));
+  const page=document.getElementById("page-"+name);
+  if(page)page.classList.remove("hidden");
+}
+function go(name){
+  if(!user)return;
+  showPage(name);
+  document.querySelectorAll(".side-link").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".nav-bottom button").forEach(x=>x.classList.remove("active"));
+  if(name==="home")loadHome();
+  if(name==="friends")loadFriends();
+  if(name==="people")searchPeople();
+  if(name==="notifications")loadNotifications();
+  if(name==="groups")loadGroups();
+  if(name==="profile")loadProfile();
+}
+function showApp(){
+  document.getElementById("auth").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+  document.getElementById("bottomNav").classList.remove("hidden");
+  document.getElementById("logoutBtn").classList.remove("hidden");
+  document.getElementById("composerAvatar").textContent=initials(profile?.full_name);
+  loadHome();
+  loadFriends();
+  loadNotifications();
+  loadGroups();
+  loadSuggestions();
+}
 async function signup(){
-const email=document.getElementById("email").value.trim();
-const password=document.getElementById("password").value;
-const full_name=document.getElementById("fullname").value.trim();
-const username=document.getElementById("username").value.trim();
-
-if(!email||!password||!username){
-msg("Email, password and username are required");
-return;
-}
-
-const {data,error}=await db.auth.signUp({
-email,password,options:{data:{full_name,username}}
-});
-
-if(error){msg(error.message);return}
-msg("Account created. Check your email if confirmation is required.");
-if(data.session)startApp(data.session.user);
-}
-
-async function login(){
-const {data,error}=await db.auth.signInWithPassword({
-email:document.getElementById("email").value.trim(),
-password:document.getElementById("password").value
-});
-
-if(error){msg(error.message);return}
-startApp(data.user);
-}
-
-async function resetPassword(){
-const email=document.getElementById("email").value.trim();
-if(!email){msg("Enter your email first");return}
-
-const {error}=await db.auth.resetPasswordForEmail(email,{
-redirectTo:location.origin
-});
-
-msg(error?error.message:"Password recovery email requested.");
-}
-
-async function logout(){
-await db.auth.signOut();
-location.reload();
-}
-
-async function startApp(u){
-user=u;
-document.getElementById("auth").classList.add("hidden");
-document.getElementById("app").classList.remove("hidden");
-document.getElementById("logoutBtn").classList.remove("hidden");
-
-await ensureProfile();
-
-document.getElementById("welcome").textContent=
-"Welcome, "+(profile?.full_name||user.email);
-
-show("feed");
-}
-
-async function ensureProfile(){
-const {data}=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();
-
-if(data){profile=data;return}
-
-const name=user.user_metadata?.full_name||user.email.split("@")[0];
-const username=user.user_metadata?.username||("member"+user.id.slice(0,8));
-
-const {data:created,error}=await db.from("profiles").insert({
-id:user.id,full_name:name,username,bio:""
-}).select().single();
-
-if(error){msg(error.message);return}
-profile=created;
-}
-
-async function uploadFile(file){
-if(!file)return null;
-
-const ext=file.name.split(".").pop().replace(/[^a-zA-Z0-9]/g,"");
-const path=user.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
-
-const {error}=await db.storage.from("social-media").upload(path,file);
-if(error)throw error;
-
-return db.storage.from("social-media").getPublicUrl(path).data.publicUrl;
-}
-
-async function createPost(){
-const content=document.getElementById("postText").value.trim();
-const file=document.getElementById("mediaFile").files[0];
-
-if(!content&&!file){
-msg("Write something or select a photo/video");
-return;
-}
-
-try{
-msg("Uploading...");
-const media_url=await uploadFile(file);
-const media_type=file?(file.type.startsWith("video")?"video":"image"):null;
-
-const {error}=await db.from("posts").insert({
-id:crypto.randomUUID(),
-user_id:user.id,
-content,
-media_url,
-media_type,
-privacy:document.getElementById("privacy").value
-});
-
-if(error)throw error;
-
-document.getElementById("postText").value="";
-document.getElementById("mediaFile").value="";
-msg("Post published");
-loadPosts();
-
-}catch(e){msg(e.message)}
-}
-
-async function loadPosts(){
-const box=document.getElementById("posts");
-box.innerHTML="Loading posts...";
-
-const {data:posts,error}=await db.from("posts")
-.select("*").order("created_at",{ascending:false}).limit(60);
-
-if(error){box.textContent=error.message;return}
-
-box.innerHTML="";
-
-for(const p of posts||[]){
-if(p.privacy==="private"&&p.user_id!==user.id)continue;
-if(p.privacy==="friends"&&p.user_id!==user.id)continue;
-
-const {data:pr}=await db.from("profiles")
-.select("full_name,username").eq("id",p.user_id).maybeSingle();
-
-const {count}=await db.from("likes")
-.select("*",{count:"exact",head:true}).eq("post_id",p.id);
-
-const {data:mine}=await db.from("likes")
-.select("id").eq("post_id",p.id).eq("user_id",user.id).maybeSingle();
-
-const {data:comments}=await db.from("comments")
-.select("*").eq("post_id",p.id).order("created_at");
-
-const div=document.createElement("div");
-div.className="card";
-
-let media="";
-
-if(p.media_url){
-media=p.media_type==="video"
-?`<video class="postmedia" controls src="${safe(p.media_url)}"></video>`
-:`<img class="postmedia" src="${safe(p.media_url)}">`;
-}
-
-div.innerHTML=`
-<div class="posthead">
-<strong>${safe(pr?.full_name||pr?.username||"Member")}</strong>
-<span class="small">${safe(p.privacy||"public")}</span>
-</div>
-<p>${safe(p.content)}</p>
-${media}
-<div>
-<button onclick="toggleLike('${p.id}',${!!mine})">${mine?"Unlike":"Like"} (${count||0})</button>
-<button class="secondary" onclick="sharePost('${p.id}')">Share</button>
-<button class="secondary" onclick="savePost('${p.id}')">Save</button>
-<button class="secondary" onclick="reportPost('${p.id}')">Report</button>
-${p.user_id===user.id
-?`<button class="danger" onclick="deletePost('${p.id}')">Delete</button>`
-:`<button class="secondary" onclick="blockUser('${p.user_id}')">Block author</button>`}
-</div>
-<div>${(comments||[]).map(c=>`<p class="small">${safe(c.content)}</p>`).join("")}</div>
-<input id="comment-${p.id}" placeholder="Write a comment">
-<button onclick="addComment('${p.id}')">Comment</button>
-`;
-
-box.appendChild(div);
-}
-
-if(!posts?.length)box.textContent="No posts yet. Create the first post!";
-}
-
-async function toggleLike(postId,liked){
-let result;
-
-if(liked){
-result=await db.from("likes").delete()
-.eq("post_id",postId).eq("user_id",user.id);
-}else{
-result=await db.from("likes").insert({
-post_id:postId,user_id:user.id
-});
-}
-
-if(result.error)msg(result.error.message);
-else loadPosts();
-}
-
-async function addComment(postId){
-const el=document.getElementById("comment-"+postId);
-const content=el.value.trim();
-
-if(!content)return;
-
-const {error}=await db.from("comments").insert({
-post_id:postId,user_id:user.id,content
-});
-
-if(error)msg(error.message);
-else loadPosts();
-}
-
-async function deletePost(id){
-if(!confirm("Delete this post?"))return;
-
-const {error}=await db.from("posts").delete()
-.eq("id",id).eq("user_id",user.id);
-
-msg(error?error.message:"Post deleted");
-loadPosts();
-}
-
-async function sharePost(id){
-const caption=prompt("Add a message (optional)")||"";
-
-const {error}=await db.from("post_shares").insert({
-post_id:id,user_id:user.id,caption
-});
-
-msg(error?error.message:"Post shared");
-}
-
-async function savePost(id){
-const {error}=await db.from("saved_posts").insert({
-post_id:id,user_id:user.id
-});
-
-msg(error?error.message:"Post saved");
-}
-
-async function reportPost(id){
-const reason=prompt("Why are you reporting this post?");
-if(!reason)return;
-
-const {error}=await db.from("post_reports").insert({
-post_id:id,reporter_id:user.id,reason
-});
-
-msg(error?error.message:"Report submitted");
-}
-
-async function blockUser(id){
-if(!confirm("Block this user?"))return;
-
-const {error}=await db.from("user_blocks").insert({
-blocker_id:user.id,blocked_id:id
-});
-
-msg(error?error.message:"User blocked");
-}
-
-/* Notifications */
-
-async function createNotification(receiverId,content){
-if(!receiverId||receiverId===user.id)return;
-
-const {error}=await db.from("notifications").insert({
-user_id:receiverId,
-sender_id:user.id,
-content:content,
-is_read:false
-});
-
-if(error){
-console.error("Notification error:",error.message);
-return error;
-}
-
-return null;
-}
-
-async function loadNotifications(){
-const box=document.getElementById("notificationList");
-box.innerHTML="Loading notifications...";
-
-const {data,error}=await db.from("notifications")
-.select("*")
-.eq("user_id",user.id)
-.order("created_at",{ascending:false})
-.limit(50);
-
-if(error){
-box.textContent=error.message;
-return;
-}
-
-box.innerHTML="";
-
-for(const n of data||[]){
-const div=document.createElement("div");
-div.className="notification "+(!n.is_read?"unread":"");
-
-div.innerHTML=`
-<strong>${safe(n.content)}</strong>
-<p class="small">${safe(n.created_at||"")}</p>
-${!n.is_read?`<button class="secondary" onclick="markNotificationRead('${n.id}')">Mark as read</button>`:""}
-`;
-
-box.appendChild(div);
-}
-
-if(!data?.length)box.textContent="No notifications yet.";
-}
-
-async function markNotificationRead(id){
-const {error}=await db.from("notifications")
-.update({is_read:true}).eq("id",id).eq("user_id",user.id);
-
-if(error)msg(error.message);
-else loadNotifications();
-}
-
-/* Search people */
-
-async function searchPeople(){
-const q=document.getElementById("peopleSearch").value.trim();
-if(!q)return;
-
-const {data,error}=await db.from("profiles")
-.select("id,full_name,username,bio,avatar_url")
-.or(`username.ilike.%${q}%,full_name.ilike.%${q}%`)
-.limit(30);
-
-const box=document.getElementById("peopleResults");
-
-if(error){box.textContent=error.message;return}
-
-box.innerHTML="";
-
-for(const p of data||[]){
-if(p.id===user.id)continue;
-
-const d=document.createElement("div");
-d.className="person";
-
-d.innerHTML=`
-<strong>${safe(p.full_name||p.username)}</strong>
-<p class="small">@${safe(p.username||"")}</p>
-<button onclick="viewMemberProfile('${p.id}')">View Profile</button>
-<button onclick="friendRequest('${p.id}')">Add Friend</button>
-<button class="secondary" onclick="followUser('${p.id}')">Follow</button>
-<button class="secondary" onclick="document.getElementById('messageUser').value='${p.id}';show('messages')">Message</button>
-`;
-
-box.appendChild(d);
-}
-
-if(!data?.length)box.textContent="No members found.";
-}
-
-/* Open another member profile */
-
-async function viewMemberProfile(id){
-if(id===user.id){show("profile");return}
-
-currentMember=id;
-show("memberProfile");
-
-const info=document.getElementById("memberProfileInfo");
-const actions=document.getElementById("memberProfileActions");
-const postsBox=document.getElementById("memberPosts");
-
-info.innerHTML="Loading profile...";
-actions.innerHTML="";
-postsBox.innerHTML="Loading public posts...";
-
-const {data:p,error}=await db.from("profiles")
-.select("id,full_name,username,bio,avatar_url,cover_url")
-.eq("id",id).maybeSingle();
-
-if(error||!p){
-info.textContent=error?.message||"Member not found.";
-postsBox.innerHTML="";
-return;
-}
-
-const cover=p.cover_url
-?`<img class="profile-cover" src="${safe(p.cover_url)}" alt="Cover photo">`
-:`<div class="profile-cover"></div>`;
-
-const avatar=p.avatar_url
-?`<img class="profile-avatar" src="${safe(p.avatar_url)}" alt="Profile photo">`
-:`<div class="profile-avatar profile-avatar-placeholder">👤</div>`;
-
-info.innerHTML=`
-<div class="profile-hero">
-${cover}
-<div class="profile-avatar-wrap">${avatar}</div>
-<div class="profile-details">
-<h2>${safe(p.full_name||"MK Member")}</h2>
-<div class="small">@${safe(p.username||"")}</div>
-<p>${safe(p.bio||"")}</p>
-</div>
-</div>
-`;
-
-const {data:existing,error:relationError}=await db.from("friends")
-.select("id,user_id,friend_id,status")
-.or(`and(user_id.eq.${user.id},friend_id.eq.${id}),and(user_id.eq.${id},friend_id.eq.${user.id})`)
-.limit(1);
-
-if(relationError){
-actions.textContent=relationError.message;
-}else{
-const relation=existing?.[0];
-
-if(relation?.status==="accepted"){
-actions.innerHTML=`<p class="small">You are friends</p>`;
-}else if(relation?.status==="pending"){
-actions.innerHTML=`<p class="small">Friend request pending</p>`;
-}else{
-actions.innerHTML=`<button onclick="friendRequest('${id}')">Add Friend</button>`;
-}
-}
-
-const {data:posts,error:postError}=await db.from("posts")
-.select("*").eq("user_id",id).eq("privacy","public")
-.order("created_at",{ascending:false}).limit(50);
-
-if(postError){postsBox.textContent=postError.message;return}
-
-postsBox.innerHTML="";
-
-for(const post of posts||[]){
-const d=document.createElement("div");
-d.className="card member-post";
-
-let media="";
-
-if(post.media_url){
-media=post.media_type==="video"
-?`<video class="postmedia" controls src="${safe(post.media_url)}"></video>`
-:`<img class="postmedia" src="${safe(post.media_url)}" alt="Post image">`;
-}
-
-d.innerHTML=`
-<p>${safe(post.content)}</p>
-${media}
-<div class="small">${safe(post.created_at||"")}</div>
-`;
-
-postsBox.appendChild(d);
-}
-
-if(!posts?.length)postsBox.textContent="No public posts yet.";
-}
-
-/* Friend request with notification */
-
-async function friendRequest(id){
-if(id===user.id){
-msg("You cannot add yourself");
-return;
-}
-
-const {data:existing,error:checkError}=await db.from("friends")
-.select("id,status")
-.or(`and(user_id.eq.${user.id},friend_id.eq.${id}),and(user_id.eq.${id},friend_id.eq.${user.id})`)
-.limit(1);
-
-if(checkError){
-msg(checkError.message);
-return;
-}
-
-if(existing?.length){
-msg(existing[0].status==="accepted"
-?"You are already friends"
-:"A friend request already exists");
-return;
-}
-
-const {error}=await db.from("friends").insert({
-user_id:user.id,
-friend_id:id,
-status:"pending"
-});
-
-if(error){
-msg(error.message);
-return;
-}
-
-const senderName=profile?.full_name||profile?.username||user.email;
-
-const notificationError=await createNotification(
-id,
-senderName+" sent you a friend request."
-);
-
-msg(notificationError
-?"Friend request sent, but notification could not be saved: "+notificationError.message
-:"Friend request sent and notification delivered.");
-
-if(currentMember===id){
-document.getElementById("memberProfileActions").innerHTML=
-'<p class="small">Friend request pending</p>';
-}
-}
-
-/* Follow */
-
-async function followUser(id){
-const {error}=await db.from("follows").insert({
-follower_id:user.id,
-following_id:id
-});
-
-msg(error?error.message:"Following user");
-}
-
-/* Friends */
-
-async function loadFriends(){
-const {data,error}=await db.from("friends")
-.select("*")
-.or(`user_id.eq.${user.id},friend_id.eq.${user.id}`);
-
-if(error){
-document.getElementById("requests").textContent=error.message;
-return;
-}
-
-const req=document.getElementById("requests");
-const list=document.getElementById("friendList");
-
-req.innerHTML="";
-list.innerHTML="";
-
-for(const f of data||[]){
-const other=f.user_id===user.id?f.friend_id:f.user_id;
-
-const {data:p}=await db.from("profiles")
-.select("full_name,username")
-.eq("id",other).maybeSingle();
-
-const name=safe(p?.full_name||p?.username||other);
-
-if(f.status==="pending"&&f.friend_id===user.id){
-req.innerHTML+=`
-<div class="person">
-${name}
-<button onclick="acceptFriend('${f.id}')">Accept</button>
-<button class="danger" onclick="rejectFriend('${f.id}')">Reject</button>
-</div>
-`;
-}else if(f.status==="accepted"){
-list.innerHTML+=`
-<div class="person">
-${name}
-<button class="secondary" onclick="removeFriend('${f.id}')">Unfriend</button>
-</div>
-`;
-}
-}
-
-const {data:following}=await db.from("follows")
-.select("*").eq("follower_id",user.id);
-
-const fl=document.getElementById("followingList");
-fl.innerHTML="";
-
-for(const f of following||[]){
-fl.innerHTML+=`<p>${safe(f.following_id)}</p>`;
-}
-
-if(!req.innerHTML)req.textContent="No pending requests.";
-if(!list.innerHTML)list.textContent="No friends yet.";
-}
-
-/* Accept request and notify sender */
-
-async function acceptFriend(id){
-const {data:request,error:fetchError}=await db.from("friends")
-.select("user_id,friend_id")
-.eq("id",id).maybeSingle();
-
-if(fetchError){
-msg(fetchError.message);
-return;
-}
-
-if(!request||request.friend_id!==user.id){
-msg("Friend request not found.");
-return;
-}
-
-const {error}=await db.from("friends")
-.update({status:"accepted"})
-.eq("id",id)
-.eq("friend_id",user.id);
-
-if(error){
-msg(error.message);
-return;
-}
-
-const senderName=profile?.full_name||profile?.username||user.email;
-
-const notificationError=await createNotification(
-request.user_id,
-senderName+" accepted your friend request."
-);
-
-msg(notificationError
-?"Friend request accepted, but notification could not be saved: "+notificationError.message
-:"Friend request accepted.");
-
-loadFriends();
-}
-
-async function rejectFriend(id){
-const {error}=await db.from("friends")
-.delete().eq("id",id).eq("friend_id",user.id);
-
-msg(error?error.message:"Request rejected");
-loadFriends();
-}
-
-async function removeFriend(id){
-const {error}=await db.from("friends")
-.delete().eq("id",id);
-
-msg(error?error.message:"Friend removed");
-loadFriends();
-}
-
-/* Messages */
-
-async function sendMessage(){
-const receiver_id=document.getElementById("messageUser").value.trim();
-const content=document.getElementById("messageText").value.trim();
-
-if(!receiver_id||!content){
-msg("Enter receiver ID and message");
-return;
-}
-
-const {error}=await db.from("messages").insert({
-sender_id:user.id,
-receiver_id,
-content
-});
-
-msg(error?error.message:"Message sent");
-
-if(!error){
-document.getElementById("messageText").value="";
-loadMessages();
-}
-}
-
-async function loadMessages(){
-const box=document.getElementById("messageList");
-box.innerHTML="Loading...";
-
-const {data,error}=await db.from("messages")
-.select("*")
-.or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`)
-.order("created_at",{ascending:false}).limit(100);
-
-if(error){box.textContent=error.message;return}
-
-box.innerHTML=(data||[]).map(m=>`
-<div class="person">
-<strong>${m.sender_id===user.id?"You":"From "+safe(m.sender_id)}</strong>
-<p>${safe(m.content)}</p>
-<span class="small">${safe(m.created_at||"")}</span>
-</div>
-`).join("");
-
-if(!data?.length)box.textContent="No messages yet.";
-}
-
-/* Groups */
-
-async function createGroup(){
-const name=document.getElementById("groupName").value.trim();
-const description=document.getElementById("groupDescription").value.trim();
-
-if(!name)return;
-
-const {data,error}=await db.from("groups")
-.insert({name,description,owner_id:user.id})
-.select().single();
-
-if(error){msg(error.message);return}
-
-const {error:joinError}=await db.from("group_members")
-.insert({group_id:data.id,user_id:user.id});
-
-msg(joinError?joinError.message:"Group created");
-loadGroups();
-}
-
-async function loadGroups(){
-const {data,error}=await db.from("groups")
-.select("*").order("created_at",{ascending:false});
-
-const box=document.getElementById("groupList");
-
-if(error){box.textContent=error.message;return}
-
-box.innerHTML="";
-
-for(const g of data||[]){
-const d=document.createElement("div");
-d.className="card";
-
-d.innerHTML=`
-<strong>${safe(g.name)}</strong>
-<p>${safe(g.description)}</p>
-<button onclick="joinGroup('${g.id}')">Join Group</button>
-<input id="grouptext-${g.id}" placeholder="Write in this group">
-<button onclick="groupPost('${g.id}')">Post</button>
-<div id="gposts-${g.id}"></div>
-`;
-
-box.appendChild(d);
-
-const {data:posts}=await db.from("group_posts")
-.select("*").eq("group_id",g.id)
-.order("created_at",{ascending:false}).limit(20);
-
-document.getElementById("gposts-"+g.id).innerHTML=
-(posts||[]).map(p=>`<p>${safe(p.content)}</p>`).join("");
-}
-}
-
-async function joinGroup(id){
-const {error}=await db.from("group_members").insert({
-group_id:id,user_id:user.id
-});
-
-msg(error?error.message:"Joined group");
-}
-
-async function groupPost(id){
-const content=document.getElementById("grouptext-"+id).value.trim();
-if(!content)return;
-
-const {error}=await db.from("group_posts").insert({
-group_id:id,user_id:user.id,content
-});
-
-msg(error?error.message:"Group post published");
-loadGroups();
-}
-
-/* My Profile */
-
-async function loadProfile(){
-const {data,error}=await db.from("profiles")
-.select("*").eq("id",user.id).maybeSingle();
-
-if(error){msg(error.message);return}
-
-profile=data;
-
-document.getElementById("profileName").value=data?.full_name||"";
-document.getElementById("profileUsername").value=data?.username||"";
-document.getElementById("profileBio").value=data?.bio||"";
-
-const cover=data?.cover_url
-?`<img class="profile-cover" src="${safe(data.cover_url)}" alt="Cover photo">`
-:`<div class="profile-cover"></div>`;
-
-const avatar=data?.avatar_url
-?`<img class="profile-avatar" src="${safe(data.avatar_url)}" alt="Profile photo">`
-:`<div class="profile-avatar profile-avatar-placeholder">👤</div>`;
-
-document.getElementById("profileInfo").innerHTML=`
-<div class="profile-hero">
-${cover}
-<div class="profile-avatar-wrap">${avatar}</div>
-<div class="profile-details">
-<h2>${safe(data?.full_name||"MK Member")}</h2>
-<div class="small">@${safe(data?.username||"")}</div>
-<p>${safe(data?.bio||"")}</p>
-</div>
-</div>
-`;
-
-const {data:posts}=await db.from("posts")
-.select("*").eq("user_id",user.id)
-.order("created_at",{ascending:false});
-
-document.getElementById("myPosts").innerHTML=(posts||[]).map(p=>`
-<div class="person">
-${safe(p.content)}
-<button class="danger" onclick="deletePost('${p.id}')">Delete</button>
-</div>
-`).join("");
-}
-
-async function saveProfile(){
-try{
-const avatar=document.getElementById("avatarFile").files[0];
-const cover=document.getElementById("coverFile").files[0];
-
-const changes={
-full_name:document.getElementById("profileName").value.trim(),
-username:document.getElementById("profileUsername").value.trim(),
-bio:document.getElementById("profileBio").value.trim()
-};
-
-if(avatar)changes.avatar_url=await uploadFile(avatar);
-if(cover)changes.cover_url=await uploadFile(cover);
-
-const {error}=await db.from("profiles")
-.update(changes).eq("id",user.id);
-
-msg(error?error.message:"Profile updated");
-
-if(!error){
-document.getElementById("avatarFile").value="";
-document.getElementById("coverFile").value="";
-loadProfile();
-}
-
-}catch(e){msg(e.message)}
-}
-
-/* Session */
-
-db.auth.getSession().then(({data})=>{
-if(data.session)startApp(data.session.user);
-});
-
-db.auth.onAuthStateChange((event,session)=>{
-if(event==="SIGNED_OUT")location.reload();
-});
-  if ("serviceWorker" in navigator) {
-  window.addEventListener("load", function () {
-    navigator.serviceWorker.register("./sw.js")
-      .catch(function (error) {
-        console.error("Service Worker Error:", error);
-      });
-  });
+  const full_name=document.getElementById("fullname").value.trim();
+  const username=document.getElementById("username").value.trim();
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
+  if(!full_name||!username||!email||!password)return msg("تمام خانے پُر کریں");
+  if(password.length<6)return msg("Password کم از کم 6 حروف کا ہونا چاہیے");
+  const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name,username}}});
+  if(error)return msg(error.message);
+  if(data.user){
+    const {error:pe}=await db.from("profiles").upsert({id:data.user.id,full_name,username});
+    if(pe)msg("Account بنا، لیکن profile محفوظ نہیں ہوئی: "+pe.message);
+    else msg("Account بن گیا۔ اگر email confirmation مانگے تو ای میل چیک کریں۔");
   }
+}
+async function login(){
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(error)return msg(error.message);
+  await startApp(data.user);
+}
+async function resetPassword(){
+  const email=document.getElementById("email").value.trim();
+  if(!email)return msg("پہلے ای میل لکھیں");
+  const {error}=await db.auth.resetPasswordForEmail(email);
+  msg(error?error.message:"Password reset email بھیج دی گئی ہے");
+}
+async function logout(){
+  await db.auth.signOut();
+  location.reload();
+}
+async function startApp(u){
+  user=u;
+  await ensureProfile();
+  showApp();
+}
+async function ensureProfile(){
+  let {data,error}=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();
+  if(error){msg(error.message);return}
+  if(!data){
+    const meta=user.user_metadata||{};
+    const {data:newProfile,error:e}=await db.from("profiles").insert({
+      id:user.id,
+      full_name:meta.full_name||user.email?.split("@")[0]||"Member",
+      username:meta.username||("user"+user.id.slice(0,8))
+    }).select().single();
+    if(e){msg(e.message);return}
+    data=newProfile;
+  }
+  profile=data;
+}
+async function uploadFile(file){
+  if(!file)return null;
+  const ext=file.name.split(".").pop().replace(/[^a-zA-Z0-9]/g,"")||"file";
+  const path=user.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
+  const {error}=await db.storage.from("social-media").upload(path,file,{upsert:false,contentType:file.type});
+  if(error)throw error;
+  const {data}=db.storage.from("social-media").getPublicUrl(path);
+  return data.publicUrl;
+}
+document.getElementById("mediaFile").addEventListener("change",e=>{
+  const f=e.target.files[0];
+  document.getElementById("mediaPreview").textContent=f?"Selected: "+f.name:"";
+});
+async function createPost(){
+  const content=document.getElementById("postText").value.trim();
+  const file=document.getElementById("mediaFile").files[0];
+  if(!content&&!file)return msg("پوسٹ میں کچھ لکھیں یا تصویر/ویڈیو منتخب کریں");
+  try{
+    let media_url=null;
+    if(file)media_url=await uploadFile(file);
+    const {error}=await db.from("posts").insert({
+      user_id:user.id,
+      content,
+      media_url,
+      media_type:file?(file.type.startsWith("video")?"video":"image"):null,
+      privacy:document.getElementById("privacy").value
+    });
+    if(error)throw error;
+    document.getElementById("postText").value="";
+    document.getElementById("mediaFile").value="";
+    document.getElementById("mediaPreview").textContent="";
+    msg("Post شائع ہو گئی");
+    await loadPosts();
+  }catch(e){msg(e.message)}
+}
+function isStory(p){return (p.content||"").startsWith(STORY_TAG)}
+function cleanStoryText(p){return (p.content||"").slice(STORY_TAG.length).trim()}
+async function loadHome(){
+  await loadStories();
+  await loadPosts();
+}
+async function loadPosts(target="posts",ownerId=null){
+  const el=document.getElementById(target);
+  if(!el)return;
+  el.innerHTML='<div class="card muted">Loading posts...</div>';
+  let query=db.from("posts").select("*").order("created_at",{ascending:false}).limit(60);
+  if(ownerId)query=query.eq("user_id",ownerId);
+  const {data,error}=await query;
+  if(error){el.innerHTML=`<div class="card">${safe(error.message)}</div>`;return}
+  const posts=(data||[]).filter(p=>{
+    if(isStory(p))return false;
+    if(p.privacy==="private"&&p.user_id!==user.id)return false;
+    return true;
+  });
+  if(!posts.length){el.innerHTML='<div class="card muted">ابھی کوئی پوسٹ موجود نہیں۔</div>';return}
+  const html=[];
+  for(const p of posts){
+    const [pr,likes,comments,ownLike]=await Promise.all([
+      db.from("profiles").select("*").eq("id",p.user_id).maybeSingle(),
+      db.from("likes").select("user_id",{count:"exact",head:true}).eq("post_id",p.id),
+      db.from("comments").select("*").eq("post_id",p.id).order("created_at",{ascending:true}).limit(30),
+      db.from("likes").select("post_id").eq("post_id",p.id).eq("user_id",user.id).maybeSingle()
+    ]);
+    const author=pr.data||{full_name:"Member"};
+    let commentHTML="";
+    for(const c of comments.data||[]){
+      const {data:cp}=await db.from("profiles").select("full_name").eq("id",c.user_id).maybeSingle();
+      commentHTML+=`<div class="comment"><b>${safe(cp?.full_name||"Member")}</b> ${safe(c.content)}</div>`;
+    }
+    const media=p.media_url?(p.media_type==="video"
+      ?`<video class="post-media" controls playsinline src="${safe(p.media_url)}"></video>`
+      :`<img class="post-media" src="${safe(p.media_url)}" alt="Post image">`):"";
+    html.push(`
+      <article class="card post">
+        <div class="post-head">
+          ${avatarHTML(author)}
+          <div style="flex:1;min-width:0">
+            <strong style="cursor:pointer" onclick="openMember('${p.user_id}')">${safe(author.full_name||"Member")}</strong>
+            <div class="muted">${timeAgo(p.created_at)} · ${p.privacy==="public"?"🌍":"👥"}</div>
+          </div>
+          ${p.user_id===user.id?`<button class="secondary small-btn" onclick="deletePost('${p.id}')">Delete</button>`:""}
+        </div>
+        ${p.content?`<div class="post-body">${safe(p.content)}</div>`:""}
+        ${media}
+        <div class="post-actions">
+          <button onclick="toggleLike('${p.id}')">${ownLike.data?"❤️":"👍"} ${likes.count||0} Like</button>
+          <button onclick="document.getElementById('comment-${p.id}').focus()">💬 Comment</button>
+          <button onclick="sharePost('${p.id}')">↗ Share</button>
+          <button onclick="savePost('${p.id}')">🔖 Save</button>
+        </div>
+        <div style="padding:10px 12px">
+          <div id="comments-${p.id}">${commentHTML}</div>
+          <div class="comment-form">
+            <input id="comment-${p.id}" placeholder="Write a comment..." onkeydown="if(event.key==='Enter')addComment('${p.id}')">
+            <button class="primary small-btn" onclick="addComment('${p.id}')">Send</button>
+          </div>
+        </div>
+      </article>`);
+  }
+  el.innerHTML=html.join("");
+}
+async function toggleLike(postId){
+  const {data}=await db.from("likes").select("post_id").eq("post_id",postId).eq("user_id",user.id).maybeSingle();
+  if(data){
+    const {error}=await db.from("likes").delete().eq("post_id",postId).eq("user_id",user.id);
+    if(error)return msg(error.message);
+  }else{
+    const {error}=await db.from("likes").insert({post_id:postId,user_id:user.id});
+    if(error)return msg(error.message);
+  }
+  loadPosts();
+}
+async function addComment(postId){
+  const input=document.getElementById("comment-"+postId);
+  const content=input.value.trim();
+  if(!content)return;
+  const {error}=await db.from("comments").insert({post_id:postId,user_id:user.id,content});
+  if(error)return msg(error.message);
+  input.value="";
+  loadPosts();
+}
+async function deletePost(id){
+  if(!confirm("کیا آپ یہ پوسٹ حذف کرنا چاہتے ہیں؟"))return;
+  const {error}=await db.from("posts").delete().eq("id",id).eq("user_id",user.id);
+  if(error)return msg(error.message);
+  msg("Post حذف ہو گئی");
+  loadPosts();
+}
+async function sharePost(id){
+  const {error}=await db.from("post_shares").insert({post_id:id,user_id:user.id});
+  if(error)return msg(error.message);
+  msg("Post share ہو گئی");
+}
+async function savePost(id){
+  const {error}=await db.from("saved_posts").insert({post_id:id,user_id:user.id});
+  msg(error?"Save نہیں ہوئی: "+error.message:"Post محفوظ ہو گئی");
+}
+async function reportPost(id){
+  const reason=prompt("Report کی وجہ لکھیں");
+  if(!reason)return;
+  const {error}=await db.from("post_reports").insert({post_id:id,user_id:user.id,reason});
+  msg(error?error.message:"Report بھیج دی گئی");
+}
+async function blockUser(id){
+  if(!confirm("کیا آپ اس ممبر کو block کرنا چاہتے ہیں؟"))return;
+  const {error}=await db.from("user_blocks").insert({user_id:user.id,blocked_user_id:id});
+  msg(error?error.message:"Member block ہو گیا");
+}
+async function createNotification(toUser,type,message){
+  if(!toUser||toUser===user.id)return;
+  await db.from("notifications").insert({user_id:toUser,actor_id:user.id,type,message});
+}
+async function loadNotifications(){
+  const el=document.getElementById("notificationList");
+  if(!el)return;
+  const {data,error}=await db.from("notifications").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).limit(50);
+  if(error){el.textContent=error.message;return}
+  if(!data?.length){el.innerHTML='<p class="muted">No notifications yet.</p>';return}
+  el.innerHTML="";
+  for(const n of data){
+    const {data:p}=await db.from("profiles").select("full_name").eq("id",n.actor_id).maybeSingle();
+    el.innerHTML+=`<div class="person"><div class="person-info"><strong>${safe(p?.full_name||"MK Member")}</strong><span>${safe(n.message||n.type||"Notification")}</span><div class="muted">${timeAgo(n.created_at)}</div></div>${n.read_at?"":"<span class='muted'>New</span>"}</div>`;
+    if(!n.read_at)await db.from("notifications").update({read_at:new Date().toISOString()}).eq("id",n.id);
+  }
+}
+async function searchPeople(){
+  const el=document.getElementById("peopleResults");
+  if(!el||!user)return;
+  const q=(document.getElementById("peopleSearch").value||"").trim();
+  if(!q){el.innerHTML='<p class="muted">Search for people by name or username.</p>';return}
+  const {data,error}=await db.from("profiles").select("*").or(`full_name.ilike.%${q}%,username.ilike.%${q}%`).neq("id",user.id).limit(30);
+  if(error){el.textContent=error.message;return}
+  el.innerHTML="";
+  if(!data?.length){el.innerHTML='<p class="muted">No people found.</p>';return}
+  for(const p of data)el.appendChild(personCard(p));
+}
+function personCard(p,buttons=true){
+  const div=document.createElement("div");
+  div.className="person";
+  div.innerHTML=`
+    ${avatarHTML(p)}
+    <div class="person-info"><strong>${safe(p.full_name)}</strong><span class="muted">@${safe(p.username||"")}</span></div>
+    ${buttons?`<button class="primary small-btn" onclick="openMember('${p.id}')">View</button>`:""}`;
+  return div;
+}
+async function loadSuggestions(){
+  const el=document.getElementById("suggestedPeople");
+  const {data}=await db.from("profiles").select("*").neq("id",user.id).limit(5);
+  el.innerHTML="";
+  (data||[]).forEach(p=>el.appendChild(personCard(p)));
+}
+async function openMember(id){
+  if(id===user.id)return go("profile");
+  currentMember=id;
+  showPage("member");
+  const {data:p,error}=await db.from("profiles").select("*").eq("id",id).maybeSingle();
+  if(error||!p){msg(error?.message||"Member نہیں ملا");return}
+  document.getElementById("memberProfileInfo").innerHTML=`
+    <div class="row">${avatarHTML(p,"large")}<div><h2 style="margin:0">${safe(p.full_name)}</h2><span class="muted">@${safe(p.username||"")}</span></div></div>
+    <p>${safe(p.bio||"")}</p>`;
+  document.getElementById("memberProfileActions").innerHTML=`
+    <button class="primary" onclick="friendRequest('${id}')">Add Friend</button>
+    <button class="secondary" onclick="followUser('${id}')">Follow</button>
+    <button class="secondary" onclick="document.getElementById('messageUser').value='${id}';go('messages')">Message</button>
+    <button class="secondary" onclick="blockUser('${id}')">Block</button>`;
+  loadPosts("memberPosts",id);
+}
+async function friendRequest(id){
+  const {error}=await db.from("friends").insert({user_id:user.id,friend_id:id,status:"pending"});
+  if(error)return msg(error.message);
+  await createNotification(id,"friend_request","sent you a friend request");
+  msg("Friend request بھیج دی گئی");
+}
+async function followUser(id){
+  const {error}=await db.from("follows").insert({follower_id:user.id,following_id:id});
+  msg(error?error.message:"Follow کر لیا");
+}
+async function loadFriends(){
+  if(!user)return;
+  const [incoming,outgoing,accepted,following]=await Promise.all([
+    db.from("friends").select("*").eq("friend_id",user.id).eq("status","pending"),
+    db.from("friends").select("*").eq("user_id",user.id).eq("status","pending"),
+    db.from("friends").select("*").eq("status","accepted").or(`user_id.eq.${user.id},friend_id.eq.${user.id}`),
+    db.from("follows").select("*").eq("follower_id",user.id)
+  ]);
+  const requests=document.getElementById("requests");
+  requests.innerHTML="";
+  for(const r of [...(incoming.data||[])]){
+    const {data:p}=await db.from("profiles").select("*").eq("id",r.user_id).maybeSingle();
+    if(!p)continue;
+    const div=personCard(p,false);
+    div.innerHTML+=`<button class="primary small-btn" onclick="acceptFriend('${r.id}')">Accept</button><button class="secondary small-btn" onclick="rejectFriend('${r.id}')">Reject</button>`;
+    requests.appendChild(div);
+  }
+  for(const r of outgoing.data||[]){
+    const {data:p}=await db.from("profiles").select("*").eq("id",r.friend_id).maybeSingle();
+    if(p)requests.appendChild(personCard(p,false));
+  }
+  if(!requests.children.length)requests.innerHTML='<p class="muted">No friend requests.</p>';
+  const friends=document.getElementById("friendList");
+  friends.innerHTML="";
+  for(const r of accepted.data||[]){
+    const id=r.user_id===user.id?r.friend_id:r.user_id;
+    const {data:p}=await db.from("profiles").select("*").eq("id",id).maybeSingle();
+    if(p)friends.appendChild(personCard(p));
+  }
+  if(!friends.children.length)friends.innerHTML='<p class="muted">No friends yet.</p>';
+  const followEl=document.getElementById("followingList");
+  followEl.innerHTML="";
+  for(const r of following.data||[]){
+    const {data:p}=await db.from("profiles").select("*").eq("id",r.following_id).maybeSingle();
+    if(p)followEl.appendChild(personCard(p));
+  }
+  if(!followEl.children.length)followEl.innerHTML='<p class="muted">Not following anyone yet.</p>';
+}
+async function acceptFriend(id){
+  const {error}=await db.from("friends").update({status:"accepted"}).eq("id",id).eq("friend_id",user.id);
+  if(error)return msg(error.message);
+  msg("Friend request قبول ہو گئی");
+  loadFriends();
+}
+async function rejectFriend(id){
+  const {error}=await db.from("friends").delete().eq("id",id).eq("friend_id",user.id);
+  if(error)return msg(error.message);
+  loadFriends();
+}
+async function removeFriend(id){
+  await db.from("friends").delete().eq("id",id);
+  loadFriends();
+}
+async function sendMessage(){
+  const receiver_id=document.getElementById("messageUser").value.trim();
+  const content=document.getElementById("messageText").value.trim();
+  if(!receiver_id||!content)return msg("Receiver ID اور message لکھیں");
+  const {error}=await db.from("messages").insert({sender_id:user.id,receiver_id,content});
+  if(error)return msg(error.message);
+  document.getElementById("messageText").value="";
+  loadMessages();
+}
+async function loadMessages(){
+  const receiver=document.getElementById("messageUser").value.trim();
+  const el=document.getElementById("messageList");
+  if(!receiver){el.innerHTML='<p class="muted">کسی ممبر کا User ID لکھیں۔</p>';return}
+  const {data,error}=await db.from("messages").select("*").or(`and(sender_id.eq.${user.id},receiver_id.eq.${receiver}),and(sender_id.eq.${receiver},receiver_id.eq.${user.id})`).order("created_at",{ascending:true}).limit(100);
+  if(error){el.textContent=error.message;return}
+  el.innerHTML=(data||[]).map(m=>`<div class="comment" style="background:${m.sender_id===user.id?"#dceaff":"#f0f2f5"};margin:7px 0">${safe(m.content)}<div class="muted">${timeAgo(m.created_at)}</div></div>`).join("");
+}
+async function createGroup(){
+  const name=document.getElementById("groupName").value.trim();
+  const description=document.getElementById("groupDescription").value.trim();
+  if(!name)return msg("Group name لکھیں");
+  const {data,error}=await db.from("groups").insert({name,description,created_by:user.id}).select().single();
+  if(error)return msg(error.message);
+  await db.from("group_members").insert({group_id:data.id,user_id:user.id});
+  document.getElementById("groupName").value="";
+  document.getElementById("groupDescription").value="";
+  msg("Group بنا دیا گیا");
+  loadGroups();
+}
+async function loadGroups(){
+  const el=document.getElementById("groupList");
+  if(!el||!user)return;
+  const {data,error}=await db.from("groups").select("*").order("created_at",{ascending:false}).limit(50);
+  if(error){el.textContent=error.message;return}
+  el.innerHTML="";
+  if(!data?.length){el.innerHTML='<p class="muted">No groups yet.</p>';return}
+  for(const g of data){
+    el.innerHTML+=`<div class="person"><div class="person-info"><strong>${safe(g.name)}</strong><span class="muted">${safe(g.description||"")}</span></div><button class="primary small-btn" onclick="joinGroup('${g.id}')">Join</button></div>`;
+  }
+}
+async function joinGroup(id){
+  const {error}=await db.from("group_members").insert({group_id:id,user_id:user.id});
+  msg(error?error.message:"Group میں شامل ہو گئے");
+}
+async function loadProfile(){
+  const {data,error}=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();
+  if(error)return msg(error.message);
+  profile=data||profile;
+  document.getElementById("profileNameDisplay").textContent=profile.full_name||"";
+  document.getElementById("profileUsernameDisplay").textContent="@"+(profile.username||"");
+  document.getElementById("profileBioDisplay").textContent=profile.bio||"";
+  document.getElementById("profileName").value=profile.full_name||"";
+  document.getElementById("profileUsername").value=profile.username||"";
+  document.getElementById("profileBio").value=profile.bio||"";
+  document.getElementById("profileAvatar").innerHTML=profile.avatar_url?`<img class="avatar large" src="${safe(profile.avatar_url)}">`:safe(initials(profile.full_name));
+  document.getElementById("profileCover").innerHTML=profile.cover_url?`<img src="${safe(profile.cover_url)}">`:"";
+  loadPosts("myPosts",user.id);
+}
+async function saveProfile(){
+  try{
+    let avatar_url=profile?.avatar_url||null;
+    let cover_url=profile?.cover_url||null;
+    const avatar=document.getElementById("avatarFile").files[0];
+    const cover=document.getElementById("coverFile").files[0];
+    if(avatar)avatar_url=await uploadFile(avatar);
+    if(cover)cover_url=await uploadFile(cover);
+    const updates={
+      full_name:document.getElementById("profileName").value.trim(),
+      username:document.getElementById("profileUsername").value.trim(),
+      bio:document.getElementById("profileBio").value.trim(),
+      avatar_url,cover_url
+    };
+    const {data,error}=await db.from("profiles").update(updates).eq("id",user.id).select().single();
+    if(error)throw error;
+    profile=data;
+    msg("Profile محفوظ ہو گیا");
+    loadProfile();
+  }catch(e){msg(e.message)}
+}
+
+/* STORIES: posts table میں محفوظ ہوتی ہیں اور 24 گھنٹے بعد feed سے چھپ جاتی ہیں */
+function openStoryCreator(){
+  document.getElementById("storyCreator").style.display="flex";
+  document.getElementById("storyFile").value="";
+  document.getElementById("storyText").value="";
+}
+function closeStoryCreator(){document.getElementById("storyCreator").style.display="none"}
+async function createStory(){
+  const file=document.getElementById("storyFile").files[0];
+  const caption=document.getElementById("storyText").value.trim();
+  if(!file&&!caption)return msg("Story کے لیے تصویر، ویڈیو یا تحریر منتخب کریں");
+  try{
+    let media_url=null;
+    if(file)media_url=await uploadFile(file);
+    const {error}=await db.from("posts").insert({
+      user_id:user.id,
+      content:STORY_TAG+caption,
+      media_url,
+      media_type:file?(file.type.startsWith("video")?"video":"image"):null,
+      privacy:"public"
+    });
+    if(error)throw error;
+    closeStoryCreator();
+    msg("Story شیئر ہو گئی");
+    loadStories();
+  }catch(e){msg(e.message)}
+}
+async function loadStories(){
+  const el=document.getElementById("stories");
+  if(!el)return;
+  const {data,error}=await db.from("posts").select("*").like("content",STORY_TAG+"%").gte("created_at",new Date(Date.now()-86400000).toISOString()).order("created_at",{ascending:false}).limit(50);
+  el.innerHTML=`<div class="story create-story" onclick="openStoryCreator()"><b>+</b>Create Story</div>`;
+  if(error){console.log(error.message);return}
+  for(const s of data||[]){
+    const {data:p}=await db.from("profiles").select("*").eq("id",s.user_id).maybeSingle();
+    const tile=document.createElement("div");
+    tile.className="story";
+    const media=s.media_url?(s.media_type==="video"?`<video muted playsinline src="${safe(s.media_url)}"></video>`:`<img src="${safe(s.media_url)}">`):`<div style="height:100%;background:linear-gradient(140deg,#3157b7,#9b4bc5);display:grid;place-items:center;color:white;padding:10px;text-align:center">${safe(cleanStoryText(s))}</div>`;
+    tile.innerHTML=media+`<div class="story-name">${safe(p?.full_name||"Member")}</div>`;
+    tile.onclick=()=>viewStory(s,p);
+    el.appendChild(tile);
+  }
+}
+function viewStory(s,p){
+  document.getElementById("storyOwner").textContent=p?.full_name||"MK Member";
+  document.getElementById("storyCaption").textContent=cleanStoryText(s);
+  const content=document.getElementById("storyContent");
+  if(s.media_url){
+    content.innerHTML=s.media_type==="video"
+      ?`<video src="${safe(s.media_url)}" autoplay controls playsinline></video>`
+      :`<img src="${safe(s.media_url)}">`;
+  }else{
+    content.innerHTML=`<div style="height:100%;display:grid;place-items:center;padding:25px;text-align:center;color:white;font-size:25px;background:linear-gradient(140deg,#3157b7,#9b4bc5)">${safe(cleanStoryText(s))}</div>`;
+  }
+  document.getElementById("storyViewer").classList.remove("hidden");
+}
+function closeStory(){
+  document.getElementById("storyViewer").classList.add("hidden");
+  document.getElementById("storyContent").innerHTML="";
+}
+db.auth.getSession().then(async({data,error})=>{
+  if(error){msg(error.message);return}
+  if(data.session)await startApp(data.session.user);
+});
+db.auth.onAuthStateChange(async(event,session)=>{
+  if(event==="SIGNED_IN"&&session&&!user)await startApp(session.user);
+  if(event==="SIGNED_OUT"){user=null;profile=null}
+});
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+}
 </script>
-  <style>
-/* MK PROFILE DESIGN */
-#profile .card:first-child{
-padding:0;
-overflow:hidden;
-border-radius:14px;
-}
-#profile .profile-hero{
-position:relative;
-background:#fff;
-}
-#profile .profile-cover{
-width:100%;
-height:230px;
-object-fit:cover;
-border-radius:0;
-}
-#profile .profile-avatar-wrap{
-margin-top:-65px;
-position:relative;
-z-index:2;
-}
-#profile .profile-avatar{
-width:135px;
-height:135px;
-border:5px solid white;
-border-radius:50%;
-box-shadow:0 2px 8px #0002;
-}
-#profile .profile-details{
-text-align:center;
-padding:12px 15px 20px;
-}
-#profile .profile-details h2{
-font-size:25px;
-font-weight:800;
-margin:5px 0;
-}
-#profile .profile-edit{
-background:#f7f8fa;
-padding:18px;
-margin:12px;
-border-radius:12px;
-text-align:left;
-}
-#profile .profile-edit h3{
-text-align:center;
-}
-#profile .profile-edit button{
-width:100%;
-margin-top:10px;
-}
-#profile .card:last-child h3{
-font-size:20px;
-}
-@media(max-width:600px){
-#profile .profile-cover{height:190px}
-#profile .profile-avatar{width:120px;height:120px}
-#profile .profile-avatar-wrap{margin-top:-58px}
-}
-  </style>
 </body>
 </html>

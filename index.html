@@ -11,31 +11,28 @@
 
 <style>
 *{box-sizing:border-box}
-:root{--blue:#0866ff;--bg:#f0f2f5;--card:#fff;--text:#1c1e21;--muted:#65676b;--line:#dddfe2;--green:#31a24c}
+:root{--blue:#0866ff;--bg:#f0f2f5;--card:#fff;--text:#1c1e21;--muted:#65676b;--line:#dddfe2}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
 button,input,textarea,select{font:inherit}
-button{cursor:pointer;border:0;border-radius:8px;padding:10px 14px;font-weight:600;transition:background .15s,transform .15s}
-button:active{transform:scale(.97)}
+button{cursor:pointer;border:0;border-radius:8px;padding:10px 14px;font-weight:600}
 button:disabled{opacity:.5;cursor:not-allowed}
 .primary{background:var(--blue);color:white}
-.primary:hover{background:#0755d4}
 .secondary{background:#e4e6eb;color:#202124}
 .hidden{display:none!important}
 header{height:60px;background:white;display:flex;align-items:center;justify-content:space-between;padding:0 max(16px,calc((100% - 1450px)/2));box-shadow:0 1px 3px #0002;position:sticky;top:0;z-index:30}
 .logo{font-size:27px;font-weight:800;color:var(--blue);letter-spacing:-1px}
-.header-actions{display:flex;align-items:center;gap:10px}
-.header-actions button{background:#e4e6eb;border-radius:50%;width:42px;height:42px;padding:0;font-size:18px}
-.header-actions button:hover{background:#d8dadf}
-.top-nav{height:58px;background:#fff;display:flex;justify-content:center;align-items:stretch;border-bottom:1px solid var(--line);position:sticky;top:60px;z-index:25;box-shadow:0 1px 2px #0001}
-.top-nav button{background:white;color:#65676b;border-radius:0;min-width:110px;max-width:160px;flex:1;border-bottom:3px solid transparent;font-size:14px}
+.header-actions{display:flex;align-items:center;gap:9px}
+.header-actions button{background:#e4e6eb;border-radius:50%;width:42px;height:42px;padding:0;font-size:19px}
+#menuButton{font-size:24px}
+.top-nav{height:58px;background:#fff;display:flex;justify-content:center;align-items:stretch;border-bottom:1px solid var(--line);position:sticky;top:60px;z-index:25}
+.top-nav button{background:white;color:#65676b;border-radius:0;min-width:110px;max-width:160px;flex:1;border-bottom:3px solid transparent}
 .top-nav button.active{color:var(--blue);border-bottom-color:var(--blue)}
-.top-nav button:hover{background:#f5f6f7}
 #auth{max-width:430px;margin:65px auto;padding:28px;background:white;border-radius:14px;box-shadow:0 3px 18px #0002}
 #auth h2{text-align:center;color:var(--blue);font-size:27px}
 .field{width:100%;padding:13px;margin:7px 0;border:1px solid var(--line);border-radius:9px;background:white;outline:none}
 .field:focus,input:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 2px #0866ff18}
 #app{max-width:1450px;margin:auto;padding:20px 18px;display:grid;grid-template-columns:minmax(190px,270px) minmax(320px,680px) minmax(190px,270px);gap:22px;align-items:start}
-.sidebar,.rightbar{position:sticky;top:138px;align-self:start;max-height:calc(100vh - 150px);overflow:auto;scrollbar-width:thin}
+.sidebar,.rightbar{position:sticky;top:138px;align-self:start;max-height:calc(100vh - 150px);overflow:auto}
 .card{background:white;border-radius:13px;padding:16px;margin-bottom:16px;box-shadow:0 1px 2px #00000012}
 .card-title{font-size:19px;font-weight:750;margin-bottom:13px}
 .muted{color:var(--muted);font-size:13px}
@@ -44,15 +41,14 @@ header{height:60px;background:white;display:flex;align-items:center;justify-cont
 .avatar{width:43px;height:43px;border-radius:50%;object-fit:cover;background:#dce6f7;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#1763c6;flex-shrink:0}
 .avatar.large{width:94px;height:94px;font-size:28px}
 textarea{resize:vertical;min-height:75px}
-.side-link{padding:13px;border-radius:9px;margin-bottom:5px;cursor:pointer;font-weight:600;transition:background .15s}
+.side-link{padding:13px;border-radius:9px;margin-bottom:5px;cursor:pointer;font-weight:600}
 .side-link:hover,.side-link.active{background:#e4e6eb}
-.stories{display:flex;gap:11px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:thin;overscroll-behavior-x:contain}
-.story{min-width:116px;width:116px;height:180px;border-radius:13px;overflow:hidden;position:relative;background:#dbeafe;cursor:pointer;flex-shrink:0;box-shadow:0 1px 3px #0002;transition:transform .15s}
-.story:hover{transform:translateY(-2px)}
+.stories{display:flex;gap:11px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:thin}
+.story{min-width:116px;width:116px;height:180px;border-radius:13px;overflow:hidden;position:relative;background:#dbeafe;cursor:pointer;flex-shrink:0;box-shadow:0 1px 3px #0002}
 .story img,.story video{width:100%;height:100%;object-fit:cover}
 .story-name{position:absolute;bottom:0;left:0;right:0;color:white;padding:25px 8px 9px;background:linear-gradient(transparent,#000c);font-size:12px;font-weight:bold}
 .create-story{display:flex;align-items:center;justify-content:center;flex-direction:column;background:linear-gradient(145deg,#e7f0ff,#d7e7ff);color:var(--blue);font-weight:bold}
-.create-story b{font-size:30px;background:white;border-radius:50%;width:43px;height:43px;text-align:center;line-height:43px;margin-bottom:9px;box-shadow:0 1px 4px #0002}
+.create-story b{font-size:30px;background:white;border-radius:50%;width:43px;height:43px;text-align:center;line-height:43px;margin-bottom:9px}
 .post{padding:0;overflow:hidden}
 .post-head{padding:15px;display:flex;align-items:center;gap:11px}
 .post-body{padding:0 15px 13px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:15px}
@@ -60,11 +56,11 @@ textarea{resize:vertical;min-height:75px}
 .post-actions{display:flex;gap:5px;padding:8px 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .post-actions button{flex:1;background:white;color:var(--muted);padding:10px 3px}
 .post-actions button:hover{background:#f0f2f5}
+.post-stats{padding:9px 14px;color:var(--muted);font-size:13px}
 .comment{padding:9px 12px;background:#f0f2f5;border-radius:16px;margin:7px 0;font-size:14px;overflow-wrap:anywhere}
 .comment-form{display:flex;gap:7px;margin-top:9px}
 .comment-form input{min-width:0;flex:1;border:0;background:#f0f2f5;border-radius:22px;padding:11px 14px;outline:none}
 .person{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
-.person:last-child{border:0}
 .person-info{flex:1;min-width:0;overflow-wrap:anywhere}
 .person-info strong{display:block;overflow-wrap:anywhere}
 .small-btn{padding:7px 10px;font-size:12px}
@@ -82,11 +78,20 @@ textarea{resize:vertical;min-height:75px}
 .loading{padding:22px;text-align:center;color:var(--muted)}
 .loading:after{content:"";display:block;width:22px;height:22px;border:3px solid #dce6f7;border-top-color:var(--blue);border-radius:50%;margin:12px auto 0;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-@media(min-width:1100px){#page-home{max-width:100%}}
-@media(max-width:1050px){
-#app{grid-template-columns:190px minmax(300px,680px);max-width:920px}
-.rightbar{display:none}
-}
+
+/* MENU */
+#menuOverlay{position:fixed;inset:0;background:#0007;z-index:80}
+#menuPanel{position:fixed;top:0;right:0;bottom:0;width:min(360px,88vw);background:#fff;z-index:81;overflow-y:auto;box-shadow:-5px 0 25px #0003;padding:18px;transform:translateX(110%);transition:transform .25s}
+#menuPanel.open{transform:translateX(0)}
+.menu-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.menu-head strong{font-size:22px;color:var(--blue)}
+.menu-profile{display:flex;align-items:center;gap:12px;padding:14px;background:#f0f2f5;border-radius:12px;margin-bottom:15px}
+.menu-item{display:flex;align-items:center;gap:13px;padding:14px 12px;border-radius:10px;font-weight:600;cursor:pointer}
+.menu-item:hover{background:#f0f2f5}
+.menu-item span:first-child{font-size:21px;width:27px;text-align:center}
+.menu-divider{height:1px;background:var(--line);margin:10px 0}
+.menu-section{font-size:13px;color:var(--muted);font-weight:bold;padding:8px 12px}
+@media(max-width:1050px){#app{grid-template-columns:190px minmax(300px,680px);max-width:920px}.rightbar{display:none}}
 @media(max-width:700px){
 header{height:55px;padding:0 10px}
 .logo{font-size:23px}
@@ -115,6 +120,7 @@ header{height:55px;padding:0 10px}
     <button onclick="go('people')" title="Search">🔍</button>
     <button onclick="go('messages')" title="Messages">💬</button>
     <button onclick="go('notifications')" title="Notifications">🔔</button>
+    <button id="menuButton" class="hidden" onclick="openMenu()" title="Menu">☰</button>
     <button id="logoutBtn" class="hidden" onclick="logout()" title="Logout">↪</button>
   </div>
 </header>
@@ -155,12 +161,8 @@ header{height:55px;padding:0 10px}
 
   <main>
     <section id="page-home">
-      <div class="card">
-        <div class="card-title">Stories</div>
-        <div class="stories" id="stories">
-          <div class="story create-story" onclick="openStoryCreator()"><b>+</b>Create Story</div>
-        </div>
-      </div>
+
+      <!-- STATUS COMPOSER ABOVE STORIES -->
       <div class="card">
         <div class="row">
           <div class="avatar" id="composerAvatar">M</div>
@@ -179,6 +181,14 @@ header{height:55px;padding:0 10px}
         </div>
         <div id="mediaPreview" class="muted"></div>
       </div>
+
+      <div class="card">
+        <div class="card-title">Stories</div>
+        <div class="stories" id="stories">
+          <div class="story create-story" onclick="openStoryCreator()"><b>+</b>Create Story</div>
+        </div>
+      </div>
+
       <div id="posts"></div>
     </section>
 
@@ -235,7 +245,7 @@ header{height:55px;padding:0 10px}
         <p id="profileBioDisplay" style="padding:0 18px"></p>
       </div>
       <div class="card">
-        <div class="card-title">Edit Profile</div>
+        <div class="card-title">Edit Profile / Settings</div>
         <input id="profileName" class="field" placeholder="Full name">
         <input id="profileUsername" class="field" placeholder="Username">
         <textarea id="profileBio" class="field" placeholder="About you"></textarea>
@@ -246,6 +256,14 @@ header{height:55px;padding:0 10px}
         <button class="primary" onclick="saveProfile()">Save Profile</button>
       </div>
       <div class="card"><div class="card-title">My Posts</div><div id="myPosts"></div></div>
+    </section>
+
+    <section id="page-about" class="hidden">
+      <div class="card">
+        <div class="card-title">About MK Social Network</div>
+        <p>MK Social Network دوستوں اور خاندان کے ساتھ رابطے، پوسٹس، تصاویر، ویڈیوز اور اسٹوریز شیئر کرنے کا پلیٹ فارم ہے۔</p>
+        <p class="muted">اپنا اکاؤنٹ محفوظ رکھیں اور دوسروں کے ساتھ اچھا برتاؤ کریں۔</p>
+      </div>
     </section>
 
     <section id="page-member" class="hidden">
@@ -266,6 +284,31 @@ header{height:55px;padding:0 10px}
     </div>
   </aside>
 </div>
+
+<!-- HAMBURGER MENU -->
+<div id="menuOverlay" class="hidden" onclick="closeMenu()"></div>
+<aside id="menuPanel">
+  <div class="menu-head">
+    <strong>MK Menu</strong>
+    <button class="secondary" onclick="closeMenu()">✕</button>
+  </div>
+  <div class="menu-profile" onclick="menuGo('profile')">
+    <div id="menuAvatar" class="avatar">M</div>
+    <div><strong id="menuName">MK Member</strong><div class="muted">View your profile</div></div>
+  </div>
+  <div class="menu-section">YOUR SHORTCUTS</div>
+  <div class="menu-item" onclick="menuGo('home')"><span>🏠</span>Home</div>
+  <div class="menu-item" onclick="menuGo('friends')"><span>👥</span>Friends</div>
+  <div class="menu-item" onclick="menuGo('people')"><span>🔍</span>Find People</div>
+  <div class="menu-item" onclick="menuGo('messages')"><span>💬</span>Messages</div>
+  <div class="menu-item" onclick="menuGo('notifications')"><span>🔔</span>Notifications</div>
+  <div class="menu-item" onclick="menuGo('groups')"><span>👨‍👩‍👧</span>Groups</div>
+  <div class="menu-divider"></div>
+  <div class="menu-section">ACCOUNT</div>
+  <div class="menu-item" onclick="menuGo('profile')"><span>👤</span>Profile & Settings</div>
+  <div class="menu-item" onclick="menuGo('about')"><span>ℹ️</span>About MK Social</div>
+  <div class="menu-item" onclick="logout()"><span>↪</span>Logout</div>
+</aside>
 
 <div id="notice"></div>
 
@@ -296,8 +339,8 @@ header{height:55px;padding:0 10px}
 const SUPABASE_URL="https://hwakwbupzzojfftlxapa.supabase.co";
 const SUPABASE_KEY="sb_publishable_yniH1jgldjt9RV12sWsXmw_5NNBxA04";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
-  auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true},
-  global:{fetch:(url,options={})=>fetch(url,{...options,cache:"no-store"})}
+ auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true},
+ global:{fetch:(url,options={})=>fetch(url,{...options,cache:"no-store"})}
 });
 
 let user=null,profile=null,currentMember=null;
@@ -326,6 +369,26 @@ function timeAgo(date){
  if(seconds<86400)return Math.floor(seconds/3600)+"h";
  return Math.floor(seconds/86400)+"d";
 }
+
+/* MENU */
+function openMenu(){
+ if(!user)return;
+ document.getElementById("menuOverlay").classList.remove("hidden");
+ document.getElementById("menuPanel").classList.add("open");
+}
+function closeMenu(){
+ document.getElementById("menuOverlay").classList.add("hidden");
+ document.getElementById("menuPanel").classList.remove("open");
+}
+function menuGo(name){closeMenu();go(name)}
+function updateMenuProfile(){
+ if(!profile)return;
+ document.getElementById("menuName").textContent=profile.full_name||"MK Member";
+ document.getElementById("menuAvatar").outerHTML=avatarHTML(profile);
+ const a=document.querySelector("#menuPanel .menu-profile .avatar");
+ if(a)a.id="menuAvatar";
+}
+
 function showPage(name){
  document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));
  const page=document.getElementById("page-"+name);
@@ -349,9 +412,11 @@ function showApp(){
  document.getElementById("app").classList.remove("hidden");
  document.getElementById("topNav").classList.remove("hidden");
  document.getElementById("logoutBtn").classList.remove("hidden");
- document.getElementById("composerAvatar").outerHTML=avatarHTML(profile,"");
+ document.getElementById("menuButton").classList.remove("hidden");
+ document.getElementById("composerAvatar").outerHTML=avatarHTML(profile);
  const avatar=document.querySelector("#page-home .avatar");
  if(avatar)avatar.id="composerAvatar";
+ updateMenuProfile();
  loadHome();
  loadSuggestions();
 }
@@ -385,6 +450,7 @@ async function resetPassword(){
  msg(error?error.message:"Password reset email بھیج دی گئی ہے");
 }
 async function logout(){
+ closeMenu();
  await db.auth.signOut();
  user=null;profile=null;profileCache.clear();
  location.reload();
@@ -446,16 +512,14 @@ async function createPost(){
 }
 function isStory(p){return (p.content||"").startsWith(STORY_TAG)}
 function cleanStoryText(p){return (p.content||"").slice(STORY_TAG.length).trim()}
-async function loadHome(){
- await Promise.all([loadStories(),loadPosts()]);
-}
+async function loadHome(){await Promise.all([loadStories(),loadPosts()])}
 
-/* FAST FEED: profiles, comments and likes are loaded in batches
-   instead of making several database requests for every post. */
+/* FEED */
 async function loadPosts(target="posts",ownerId=null){
  const el=document.getElementById(target);if(!el)return;
  if(target==="posts"&&loadingPosts)return;
  if(target==="posts")loadingPosts=true;
+ const savedScroll=window.scrollY;
  el.innerHTML='<div class="card loading">Loading posts...</div>';
  try{
   let query=db.from("posts").select("*").order("created_at",{ascending:false}).limit(40);
@@ -500,15 +564,18 @@ async function loadPosts(target="posts",ownerId=null){
    const media=p.media_url?(p.media_type==="video"
     ?`<video class="post-media" controls playsinline preload="none" src="${safe(p.media_url)}"></video>`
     :`<img class="post-media" loading="lazy" decoding="async" src="${safe(p.media_url)}" alt="Post image">`):"";
-   return `<article class="card post">
+   const count=likeCounts.get(p.id)||0;
+   const liked=ownLikes.has(p.id);
+   return `<article class="card post" id="post-${p.id}">
     <div class="post-head">${avatarHTML(author)}
      <div style="flex:1;min-width:0"><strong style="cursor:pointer" onclick="openMember('${p.user_id}')">${safe(author.full_name||"Member")}</strong>
      <div class="muted">${timeAgo(p.created_at)} · ${p.privacy==="public"?"🌍":p.privacy==="private"?"🔒":"👥"}</div></div>
      ${p.user_id===user.id?`<button class="secondary small-btn" onclick="deletePost('${p.id}')">Delete</button>`:""}
     </div>
     ${p.content?`<div class="post-body">${safe(p.content)}</div>`:""}${media}
+    <div class="post-stats"><span id="like-count-${p.id}">${count}</span> Likes</div>
     <div class="post-actions">
-     <button onclick="toggleLike('${p.id}')">${ownLikes.has(p.id)?"❤️":"👍"} ${likeCounts.get(p.id)||0} Like</button>
+     <button id="like-btn-${p.id}" style="${liked?"color:#0866ff":""}" onclick="toggleLike('${p.id}')">${liked?"❤️":"👍"} Like</button>
      <button onclick="document.getElementById('comment-${p.id}').focus()">💬 Comment</button>
      <button onclick="sharePost('${p.id}')">↗ Share</button>
      <button onclick="savePost('${p.id}')">🔖 Save</button>
@@ -523,29 +590,69 @@ async function loadPosts(target="posts",ownerId=null){
   el.innerHTML=`<div class="card">${safe(e.message)}</div>`;
  }finally{
   if(target==="posts")loadingPosts=false;
+  requestAnimationFrame(()=>window.scrollTo(0,savedScroll));
  }
 }
+
+/* LIKE: update the button and count without rebuilding the feed */
 async function toggleLike(postId){
- const {data,error}=await db.from("likes").select("post_id").eq("post_id",postId).eq("user_id",user.id).maybeSingle();
- if(error)return msg(error.message);
- const result=data
-  ?await db.from("likes").delete().eq("post_id",postId).eq("user_id",user.id)
-  :await db.from("likes").insert({post_id:postId,user_id:user.id});
- if(result.error)return msg(result.error.message);
- loadPosts();
+ const btn=document.getElementById("like-btn-"+postId);
+ const countEl=document.getElementById("like-count-"+postId);
+ if(!btn||!countEl)return;
+ btn.disabled=true;
+ try{
+  const {data,error}=await db.from("likes").select("post_id").eq("post_id",postId).eq("user_id",user.id).maybeSingle();
+  if(error)throw error;
+  const currentCount=Number(countEl.textContent)||0;
+  if(data){
+   const result=await db.from("likes").delete().eq("post_id",postId).eq("user_id",user.id);
+   if(result.error)throw result.error;
+   countEl.textContent=Math.max(0,currentCount-1);
+   btn.textContent="👍 Like";
+   btn.style.color="";
+  }else{
+   const result=await db.from("likes").insert({post_id:postId,user_id:user.id});
+   if(result.error)throw result.error;
+   countEl.textContent=currentCount+1;
+   btn.textContent="❤️ Like";
+   btn.style.color="#0866ff";
+  }
+ }catch(e){msg(e.message)}
+ finally{btn.disabled=false}
 }
+
+/* COMMENT: append the new comment without reloading the page */
 async function addComment(postId){
- const input=document.getElementById("comment-"+postId),content=input.value.trim();
+ const input=document.getElementById("comment-"+postId);
+ const content=input.value.trim();
  if(!content)return;
- const {error}=await db.from("comments").insert({post_id:postId,user_id:user.id,content});
- if(error)return msg(error.message);
- input.value="";loadPosts();
+ const sendBtn=input.parentElement.querySelector("button");
+ sendBtn.disabled=true;
+ try{
+  const {data,error}=await db.from("comments").insert({
+   post_id:postId,user_id:user.id,content
+  }).select().single();
+  if(error)throw error;
+  const box=document.getElementById("comments-"+postId);
+  if(box){
+   const div=document.createElement("div");
+   div.className="comment";
+   const strong=document.createElement("b");
+   strong.textContent=profile?.full_name||"Member";
+   div.appendChild(strong);
+   div.appendChild(document.createTextNode(" "+content));
+   box.appendChild(div);
+  }
+  input.value="";
+ }catch(e){msg(e.message)}
+ finally{sendBtn.disabled=false}
 }
 async function deletePost(id){
  if(!confirm("کیا آپ یہ پوسٹ حذف کرنا چاہتے ہیں؟"))return;
  const {error}=await db.from("posts").delete().eq("id",id).eq("user_id",user.id);
  if(error)return msg(error.message);
- msg("Post حذف ہو گئی");loadPosts();
+ document.getElementById("post-"+id)?.remove();
+ msg("Post حذف ہو گئی");
 }
 async function sharePost(id){
  const {error}=await db.from("post_shares").insert({post_id:id,user_id:user.id});
@@ -622,8 +729,6 @@ async function followUser(id){
  const {error}=await db.from("follows").insert({follower_id:user.id,following_id:id});
  msg(error?error.message:"Follow کر لیا");
 }
-
-/* FRIENDS: load the related profiles together instead of one request per person. */
 async function loadFriends(){
  if(!user)return;
  const [incoming,outgoing,accepted,following]=await Promise.all([
@@ -721,6 +826,7 @@ async function loadProfile(){
  document.getElementById("profileBio").value=profile.bio||"";
  document.getElementById("profileAvatar").innerHTML=profile.avatar_url?`<img class="avatar large" src="${safe(profile.avatar_url)}">`:safe(initials(profile.full_name));
  document.getElementById("profileCover").innerHTML=profile.cover_url?`<img src="${safe(profile.cover_url)}">`:"";
+ updateMenuProfile();
  loadPosts("myPosts",user.id);
 }
 async function saveProfile(){
@@ -737,6 +843,7 @@ async function saveProfile(){
   const {data,error}=await db.from("profiles").update(updates).eq("id",user.id).select().single();
   if(error)throw error;
   profile=data;profileCache.set(user.id,data);
+  updateMenuProfile();
   msg("Profile محفوظ ہو گیا");loadProfile();
  }catch(e){msg(e.message)}
 }
@@ -758,8 +865,6 @@ async function createStory(){
   closeStoryCreator();msg("Story شیئر ہو گئی");loadStories();
  }catch(e){msg(e.message)}
 }
-
-/* STORIES: fetch all story owners in one profiles request. */
 async function loadStories(){
  const el=document.getElementById("stories");if(!el)return;
  el.innerHTML=`<div class="story create-story" onclick="openStoryCreator()"><b>+</b>Create Story</div>`;
@@ -797,6 +902,7 @@ function closeStory(){
  document.getElementById("storyViewer").classList.add("hidden");
  document.getElementById("storyContent").innerHTML="";
 }
+
 db.auth.getSession().then(async({data,error})=>{
  if(error){msg(error.message);return}
  if(data.session)await startApp(data.session.user);

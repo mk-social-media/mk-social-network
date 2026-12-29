@@ -541,13 +541,16 @@ function safe(v){
 return String(v??"").replace(/[&<>"']/g,c=>({
 "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
 }[c]));
-}
-
 function show(id){
 document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));
-document.getElementById(id).classList.remove("hidden");
+
+const page=document.getElementById(id);
+if(!page)return;
+
+page.classList.remove("hidden");
 
 if(id==="feed")loadPosts();
+if(id==="people")searchPeople();
 if(id==="friends")loadFriends();
 if(id==="alerts")loadNotifications();
 if(id==="profile")loadProfile();

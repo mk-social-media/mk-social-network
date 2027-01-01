@@ -131,6 +131,7 @@ header{height:55px;padding:0 10px}
   <button data-page="people" onclick="go('people')"><span>🔍</span>Search</button>
   <button data-page="groups" onclick="go('groups')"><span>👨‍👩‍👧</span>Groups</button>
   <button data-page="profile" onclick="go('profile')"><span>👤</span>Profile</button>
+  <button data-page="worldmap" onclick="go('worldmap')"><span>🌍</span>MK World Map</button>
 </nav>
 
 <section id="auth">
@@ -258,22 +259,30 @@ header{height:55px;padding:0 10px}
       <div class="card"><div class="card-title">My Posts</div><div id="myPosts"></div></div>
     </section>
 
-    <section id="page-about" class="hidden">
-      <div class="card">
-        <div class="card-title">About MK Social Network</div>
-        <p>MK Social Network دوستوں اور خاندان کے ساتھ رابطے، پوسٹس، تصاویر، ویڈیوز اور اسٹوریز شیئر کرنے کا پلیٹ فارم ہے۔</p>
-        <p class="muted">اپنا اکاؤنٹ محفوظ رکھیں اور دوسروں کے ساتھ اچھا برتاؤ کریں۔</p>
-      </div>
-    </section>
+    <section id="page-worldmap" class="hidden">
+  <div class="card">
+    <div class="card-title">🌍 MK World Map</div>
+    <p>Explore MK Social Network members around the world.</p>
+    <div id="worldMapContent">Loading members...</div>
+  </div>
+</section>
 
-    <section id="page-member" class="hidden">
-      <div class="card">
-        <div class="card-title">Member Profile</div>
-        <div id="memberProfileInfo"></div>
-        <div id="memberProfileActions" class="row" style="flex-wrap:wrap;margin-top:12px"></div>
-      </div>
-      <div id="memberPosts"></div>
-    </section>
+<section id="page-about" class="hidden">
+  <div class="card">
+    <div class="card-title">About MK Social Network</div>
+    <p>MK Social Network دوستوں اور خاندان کے ساتھ رابطے، پوسٹس، تصاویر، ویڈیوز اور اسٹوریز شیئر کرنے کا پلیٹ فارم ہے۔</p>
+    <p class="muted">اپنا اکاؤنٹ محفوظ رکھیں اور دوسروں کے ساتھ اچھا برتاؤ کریں۔</p>
+  </div>
+</section>
+
+<section id="page-member" class="hidden">
+  <div class="card">
+    <div class="card-title">Member Profile</div>
+    <div id="memberProfileInfo"></div>
+    <div id="memberProfileActions" class="row" style="flex-wrap:wrap;margin-top:12px"></div>
+  </div>
+  <div id="memberPosts"></div>
+</section>
   </main>
 
   <aside class="rightbar">
@@ -406,6 +415,7 @@ function go(name){
  if(name==="notifications")loadNotifications();
  if(name==="groups")loadGroups();
  if(name==="profile")loadProfile();
+  if(name==="worldmap")loadWorldMap();
 }
 function showApp(){
  document.getElementById("auth").classList.add("hidden");

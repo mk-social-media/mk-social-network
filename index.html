@@ -259,30 +259,7 @@ header{height:55px;padding:0 10px}
       <div class="card"><div class="card-title">My Posts</div><div id="myPosts"></div></div>
     </section>
 
-    async function saveMapLocation(){
- const city=document.getElementById("mapCity").value.trim();
- const country=document.getElementById("mapCountry").value.trim();
-
- if(!city||!country)return msg("City اور Country دونوں لکھیں");
- if(!user)return msg("Please login first");
-
- try{
-  const {error}=await db.from("map_members").upsert({
-   user_id:user.id,
-   display_name:profile?.full_name||"MK Member",
-   city:city,
-   country:country,
-   is_visible:true
-  },{onConflict:"user_id"});
-
-  if(error)throw error;
-
-  msg("Location محفوظ ہو گئی");
-  await loadWorldMap();
- }catch(e){
-  msg(e.message);
- }
-}
+    
 
 <section id="page-about" class="hidden">
   <div class="card">

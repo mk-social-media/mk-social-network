@@ -540,11 +540,30 @@ function cleanStoryText(p){return (p.content||"").slice(STORY_TAG.length).trim()
 async function loadHome(){await Promise.all([loadStories(),loadPosts()])}
 async function loadWorldMap(){
  const el=document.getElementById("worldMapContent");
- if(!el)return;
+ const mapEl=document.getElementById("mkWorldMap");
+ if(!el||!mapEl)return;
 
  el.innerHTML='<div class="loading">Loading members...</div>';
 
  try{
+  if(!window.L){
+   if(!document.getElementById("leafletCSS")){
+    const css=document.createElement("link");
+    css.id="leafletCSS";
+    css.rel="stylesheet";
+    css.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+    document.head.appendChild(css);
+   }
+
+   await new Promise((resolve,reject)=>{
+    const script=document.createElement("script");
+    script.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+    script.onload=resolve;
+    script.onerror=reject;
+    document.head.appendChild(script);
+   });
+  }
+
   const {data,error}=await db
    .from("map_members")
    .select("display_name,city,country")
@@ -552,6 +571,21 @@ async function loadWorldMap(){
    .order("country");
 
   if(error)throw error;
+
+  if(!window.mkWorldMapInstance){
+   window.mkWorldMapInstance=L.map("mkWorldMap").setView([24.7136,46.6753],3);
+
+   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+    attribution:"© OpenStreetMap contributors"
+   }).addTo(window.mkWorldMapInstance);
+  }
+
+  const map=window.mkWorldMapInstance;
+  const bounds=[];
+
+  map.eachLayer(layer=>{
+   if(layer instanceof L.Marker)map.removeLayer(layer);
+  });
 
   if(!data||!data.length){
    el.innerHTML='<p class="muted">No members have shared their locations yet.</p>';
@@ -567,10 +601,50 @@ async function loadWorldMap(){
    </div>
   `).join("");
 
+  for(const m of data){
+   const city=(m.city||"").trim();
+   const country=(m.country||"").trim();
+   if(!city||!country)continue;
+
+   const key="mk_geo_"+city+"_"+country;
+   let coords=null;
+
+   try{
+    const saved=localStorage.getItem(key);
+    if(saved)coords=JSON.parse(saved);
+
+    if(!coords){
+     const url="https://photon.komoot.io/api/?limit=1&q="+encodeURIComponent(city+", "+country);
+     const response=await fetch(url);
+     const result=await response.json();
+
+     if(result.features&&result.features.length){
+      const point=result.features[0].geometry.coordinates;
+      coords=[point[1],point[0]];
+      localStorage.setItem(key,JSON.stringify(coords));
+     }
+     await new Promise(r=>setTimeout(r,1100));
+    }
+
+    if(coords){
+     L.marker(coords).addTo(map)
+      .bindPopup("<b>"+safe(m.display_name||"MK Member")+"</b><br>"+safe(city)+", "+safe(country));
+     bounds.push(coords);
+    }
+   }catch(e){}
+  }
+
+  if(bounds.length){
+   map.fitBounds(bounds,{padding:[30,30],maxZoom:6});
+  }
+
+  setTimeout(()=>map.invalidateSize(),300);
+
  }catch(e){
   el.textContent="Map data is not available yet.";
+  console.log(e);
  }
-}
+       }
   async function saveMapLocation(){
  const city=document.getElementById("mapCity").value.trim();
  const country=document.getElementById("mapCountry").value.trim();

@@ -523,7 +523,39 @@ async function createPost(){
 function isStory(p){return (p.content||"").startsWith(STORY_TAG)}
 function cleanStoryText(p){return (p.content||"").slice(STORY_TAG.length).trim()}
 async function loadHome(){await Promise.all([loadStories(),loadPosts()])}
+async function loadWorldMap(){
+ const el=document.getElementById("worldMapContent");
+ if(!el)return;
 
+ el.innerHTML='<div class="loading">Loading members...</div>';
+
+ try{
+  const {data,error}=await db
+   .from("map_members")
+   .select("display_name,city,country")
+   .eq("is_visible",true)
+   .order("country");
+
+  if(error)throw error;
+
+  if(!data||!data.length){
+   el.innerHTML='<p class="muted">No members have shared their locations yet.</p>';
+   return;
+  }
+
+  el.innerHTML=data.map(m=>`
+   <div class="person">
+    <div class="person-info">
+     <strong>${safe(m.display_name||"MK Member")}</strong>
+     <span>📍 ${safe(m.city||"")} ${safe(m.country||"")}</span>
+    </div>
+   </div>
+  `).join("");
+
+ }catch(e){
+  el.textContent="Map data is not available yet.";
+ }
+}
 /* FEED */
 async function loadPosts(target="posts",ownerId=null){
  const el=document.getElementById(target);if(!el)return;

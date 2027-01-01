@@ -602,36 +602,41 @@ async function loadWorldMap(){
   `).join("");
 
   for(const m of data){
-   const city=(m.city||"").trim();
-   const country=(m.country||"").trim();
-   if(!city||!country)continue;
+ const city=(m.city||"").trim();
+ const country=(m.country||"").trim();
+ if(!city||!country)continue;
 
-   const key="mk_geo_"+city+"_"+country;
-   let coords=null;
+ const key="mk_geo_"+city+"_"+country;
+ let coords=null;
 
-   try{
-    const saved=localStorage.getItem(key);
-    if(saved)coords=JSON.parse(saved);
+ try{
+  const saved=localStorage.getItem(key);
+  if(saved)coords=JSON.parse(saved);
 
-    if(!coords){
-     const url="https://photon.komoot.io/api/?limit=1&q="+encodeURIComponent(city+", "+country);
-     const response=await fetch(url);
-     const result=await response.json();
+  if(!coords){
+   const url="https://photon.komoot.io/api/?limit=1&q="+encodeURIComponent(city+", "+country);
+   const response=await fetch(url);
+   const result=await response.json();
 
-     if(result.features&&result.features.length){
-      const point=result.features[0].geometry.coordinates;
-      coords=[point[1],point[0]];
-      localStorage.setItem(key,JSON.stringify(coords));
-     }
-     await new Promise(r=>setTimeout(r,1100));
-    }
+   if(result.features&&result.features.length){
+    const point=result.features[0].geometry.coordinates;
+    coords=[point[1],point[0]];
+    localStorage.setItem(key,JSON.stringify(coords));
+   }
 
-    if(coords){
-     L.marker(coords).addTo(map)
-      .bindPopup("<b>"+safe(m.display_name||"MK Member")+"</b><br>"+safe(city)+", "+safe(country));
-     bounds.push(coords);
-    }
-   }catch(e){}
+   await new Promise(r=>setTimeout(r,1100));
+  }
+ }catch(e){}
+
+ if(!coords && city.toLowerCase()==="riyadh" && country.toLowerCase()==="saudi arabia"){
+  coords=[24.7136,46.6753];
+ }
+
+ if(coords){
+  L.marker(coords).addTo(map)
+   .bindPopup("<b>"+safe(m.display_name||"MK Member")+"</b><br>"+safe(city)+", "+safe(country));
+  bounds.push(coords);
+ }
   }
 
   if(bounds.length){

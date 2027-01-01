@@ -131,12 +131,8 @@ header{height:55px;padding:0 10px}
   <button data-page="people" onclick="go('people')"><span>🔍</span>Search</button>
   <button data-page="groups" onclick="go('groups')"><span>👨‍👩‍👧</span>Groups</button>
   <button data-page="profile" onclick="go('profile')"><span>👤</span>Profile</button>
-  
-</nav>
-<button data-page="profile" onclick="go('profile')"><span>👤</span>Profile</button>
 </nav>
 
-<section id="auth">
 <section id="auth">
   <h2>MK Social Network</h2>
   <p class="muted" style="text-align:center">دوستوں سے جڑیں، پوسٹس اور اسٹوریز شیئر کریں</p>
@@ -919,102 +915,6 @@ db.auth.onAuthStateChange((event,session)=>{
 });
 if("serviceWorker" in navigator){
  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-}
-  // MK WORLD MAP
-async function loadWorldMap(){
- const status=document.getElementById("mapStatus");
- const box=document.getElementById("worldMapMembers");
-
- if(!user){
-  status.textContent="Please log in first.";
-  return;
- }
-
- box.textContent="Loading members...";
-
- const {data,error}=await db
-  .from("map_members")
-  .select("user_id,display_name,city,country")
-  .eq("is_visible",true)
-  .order("created_at",{ascending:false})
-  .limit(500);
-
- if(error){
-  status.textContent="Map error: "+error.message;
-  return;
- }
-
- box.innerHTML="";
-
- if(!data || !data.length){
-  box.textContent="No members have shared their city yet.";
-  return;
- }
-
- data.forEach(item=>{
-  const row=document.createElement("div");
-  row.className="person";
-  row.innerHTML=`<strong>${safe(item.display_name||"MK Member")}</strong>
-  <div class="small">📍 ${safe(item.city)}, ${safe(item.country)}</div>`;
-  box.appendChild(row);
- });
-}
-
-async function saveMapLocation(){
- const city=document.getElementById("mapCity").value.trim();
- const country=document.getElementById("mapCountry").value.trim();
- const visible=document.getElementById("mapVisible").checked;
- const status=document.getElementById("mapStatus");
-
- if(!user){
-  status.textContent="Please log in first.";
-  return;
- }
-
- if(visible&&(!city||!country)){
-  status.textContent="شہر اور ملک دونوں درج کریں۔";
-  return;
- }
-
- if(!visible){
-  await removeMapLocation();
-  return;
- }
-
- const display_name=profile?.full_name||
-  user.user_metadata?.full_name||
-  user.email?.split("@")[0]||
-  "MK Member";
-
- const {error}=await db.from("map_members").upsert({
-  user_id:user.id,
-  display_name,
-  city,
-  country,
-  is_visible:true
- },{onConflict:"user_id"});
-
- status.textContent=error
-  ?"Save failed: "+error.message
-  :"Your location is now visible to MK members.";
-
- if(!error) await loadWorldMap();
-}
-
-async function removeMapLocation(){
- if(!user)return;
-
- const {error}=await db.from("map_members")
-  .delete()
-  .eq("user_id",user.id);
-
- document.getElementById("mapVisible").checked=false;
-
- document.getElementById("mapStatus").textContent=error
-  ?"Could not remove location: "+error.message
-  :"Location sharing stopped.";
-
- if(!error) await loadWorldMap();
 }
 </script>
 </body>

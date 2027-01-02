@@ -1334,6 +1334,760 @@ function closeStory(){
  document.getElementById("storyContent").innerHTML="";
 }
 
+/* ==========================================
+   MK SOCIAL NETWORK - LIVE ROOMS
+   WebRTC + Supabase
+   Maximum 15 participants including host
+========================================== */
+
+(function () {
+  if (window.mkLiveInstalled) return;
+  window.mkLiveInstalled = true;
+
+  let roomId = null;
+  let roomData = null;
+  let localStream = null;
+  let liveChannel = null;
+  let peerConnections = {};
+  let remoteStreams = {};
+  let liveStarted = false;
+  let isHost = false;
+
+  const STUN = {
+    iceServers: [
+      { urls: "stun:stun.l.google.com:19302" },
+      { urls: "stun:stun1.l.google.com:19302" }
+    ]
+  };
+
+  function liveMsg(t) {
+    if (typeof msg === "function") msg(t);
+    else alert(t);
+  }
+
+  function liveEl(id) {
+    return document.getElementById(id);
+  }
+
+  function liveEscape(t) {
+    const d = document.createElement("div");
+    d.textContent = t || "";
+    return d.innerHTML;
+  }
+
+  function liveButton(text, action, color) {
+    return `<button onclick="${action}"
+      style="padding:10px 13px;border:0;border-radius:9px;
+      background:${color || '#1877f2'};color:white;
+      margin:4px;font-size:14px">${text}</button>`;
+  }
+
+  function addLiveLauncher() {
+    if (liveEl("mkLiveLauncher")) return;
+
+    const b = document.createElement("button");
+    b.id = "mkLiveLauncher";
+    b.textContent = "🔴 MK Live Rooms";
+    b.style.cssText =
+      "position:fixed;bottom:20px;right:15px;z-index:9990;" +
+      "background:#1877f2;color:white;border:0;border-radius:30px;" +
+      "padding:14px 18px;font-weight:bold;box-shadow:0 3px 12px #777";
+    b.onclick = openLiveLobby;
+    document.body.appendChild(b);
+  }
+
+  function livePanel(html) {
+    let p = liveEl("mkLivePanel");
+
+    if (!p) {
+      p = document.createElement("div");
+      p.id = "mkLivePanel";
+      p.style.cssText =
+        "position:fixed;inset:0;z-index:99999;background:#101827;" +
+        "color:white;padding:15px;overflow:auto;font-family:Arial";
+      document.body.appendChild(p);
+    }
+
+    p.innerHTML = html;
+  }
+
+  function closeLivePanel() {
+    const p = liveEl("mkLivePanel");
+    if (p) p.remove();
+  }
+
+  async function openLiveLobby() {
+    if (!window.user) return liveMsg("پہلے Login کریں");
+
+    livePanel(`
+      <div style="display:flex;justify-content:space-between">
+        <h2>🌐 MK Live Rooms</h2>
+        <button onclick="mkLiveCloseLobby()">✕</button>
+      </div>
+
+      <p>میزبان سمیت زیادہ سے زیادہ 15 افراد</p>
+
+      <button onclick="mkLiveCreate('audio')"
+        style="padding:13px;background:#1877f2;color:white;border:0;border-radius:9px">
+        🎙️ آڈیو روم بنائیں
+      </button>
+
+      <button onclick="mkLiveCreate('video')"
+        style="padding:13px;background:#e53935;color:white;border:0;border-radius:9px">
+        📹 ویڈیو روم بنائیں
+      </button>
+
+      <h3>اس وقت لائیو رومز</h3>
+      <div id="mkLiveRoomList">لوڈ ہو رہا ہے...</div>
+    `);
+
+    await loadLiveRooms();
+  }
+
+  async function loadLiveRooms() {
+    const target = liveEl("mkLiveRoomList");
+    if (!target) return;
+
+    const { data, error } = await db
+      .from("mk_live_rooms")
+      .select("*")
+      .eq("status", "live")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      target.textContent = error.message;
+      return;
+    }
+
+    if (!data || !data.length) {
+      target.textContent = "ابھی کوئی لائیو روم موجود نہیں۔";
+      return;
+    }
+
+    target.innerHTML = "";
+
+    for (const r of data) {
+      const card = document.createElement("div");
+      card.style.cssText =
+        "background:#202b3d;padding:14px;border-radius:12px;margin:10px 0";
+
+      const title = document.createElement("h3");
+      title.textContent = r.title;
+      card.appendChild(title);
+
+      const type = document.createElement("p");
+      type.textContent = r.room_type === "video" ? "📹 ویڈیو روم" : "🎙️ آڈیو روم";
+      card.appendChild(type);
+
+      const join = document.createElement("button");
+      join.textContent = "روم میں شامل ہوں";
+      join.style.cssText =
+        "padding:10px;background:#1877f2;color:white;border:0;border-radius:8px";
+      join.onclick = () => joinLiveRoom(r.id);
+      card.appendChild(join);
+
+      target.appendChild(card);
+    }
+  }
+
+  async function createLiveRoom(type) {
+    if (!window.user) return liveMsg("پہلے Login کریں");
+
+    const title = prompt("لائیو روم کا نام لکھیں");
+    if (!title || !title.trim()) return;
+
+    const { data, error } = await db
+      .from("mk_live_rooms")
+      .insert({
+        host_id: user.id,
+        title: title.trim(),
+        room_type: type,
+        status: "live"
+      })
+      .select()
+      .single();
+
+    if (error) return liveMsg(error.message);
+
+    const { error: joinError } = await db
+      .from("mk_live_participants")
+      .insert({
+        room_id: data.id,
+        user_id: user.id,
+        role: "host",
+        mic_enabled: true,
+        camera_enabled: type === "video"
+      });
+
+    if (joinError) {
+      await db.from("mk_live_rooms")
+        .update({ status: "ended", ended_at: new Date().toISOString() })
+        .eq("id", data.id);
+
+      return liveMsg(joinError.message);
+    }
+
+    await enterLiveRoom(data, true);
+  }
+
+  async function joinLiveRoom(id) {
+    const { data: r, error } = await db
+      .from("mk_live_rooms")
+      .select("*")
+      .eq("id", id)
+      .eq("status", "live")
+      .single();
+
+    if (error) return liveMsg(error.message);
+
+    const { error: joinError } = await db
+      .from("mk_live_participants")
+      .insert({
+        room_id: id,
+        user_id: user.id,
+        role: "member",
+        mic_enabled: false,
+        camera_enabled: false
+      });
+
+    if (joinError) return liveMsg(joinError.message);
+
+    await enterLiveRoom(r, false);
+  }
+
+  async function enterLiveRoom(r, host) {
+    roomData = r;
+    roomId = r.id;
+    isHost = host;
+    liveStarted = true;
+    peerConnections = {};
+    remoteStreams = {};
+
+    livePanel(`
+      <div style="display:flex;justify-content:space-between">
+        <h2>🔴 MK Live</h2>
+        <button onclick="mkLiveLeave()">✕</button>
+      </div>
+
+      <h3 id="mkLiveRoomTitle"></h3>
+      <p>👥 زیادہ سے زیادہ 15 افراد</p>
+
+      <div id="mkLivePeople"
+        style="background:#202b3d;padding:12px;border-radius:10px">
+        ممبرز لوڈ ہو رہے ہیں...
+      </div>
+
+      <div id="mkLiveVideos"
+        style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0">
+      </div>
+
+      <div style="margin:12px 0">
+        ${liveButton("🎙️ مائیک", "mkLiveToggleMic()")}
+        ${liveButton("📷 کیمرہ", "mkLiveToggleCamera()")}
+        ${liveButton("✋ ہاتھ اٹھائیں", "mkLiveRaiseHand()")}
+        ${liveButton("❤️ پسند", "mkLiveLike()", "#e91e63")}
+      </div>
+
+      <div id="mkLiveHostRequests"></div>
+
+      <h3>لائیو چیٹ</h3>
+      <div id="mkLiveChat"
+        style="height:170px;overflow:auto;background:#202b3d;padding:10px;border-radius:10px">
+      </div>
+
+      <div style="display:flex;gap:5px;margin-top:8px">
+        <input id="mkLiveMessage" placeholder="پیغام لکھیں"
+          style="flex:1;min-width:0;padding:12px;border-radius:8px">
+        <button onclick="mkLiveSendMessage()"
+          style="padding:10px;background:#1877f2;color:white;border:0;border-radius:8px">
+          بھیجیں
+        </button>
+      </div>
+
+      ${host ? liveButton("🔴 روم بند کریں", "mkLiveEnd()", "#d32f2f") : ""}
+    `);
+
+    liveEl("mkLiveRoomTitle").textContent = r.title;
+
+    try {
+      localStream = await navigator.mediaDevices.getUserMedia({
+        audio: true,
+        video: r.room_type === "video"
+      });
+    } catch (e) {
+      await db.from("mk_live_participants")
+        .delete()
+        .eq("room_id", roomId)
+        .eq("user_id", user.id);
+
+      roomId = null;
+      roomData = null;
+      liveStarted = false;
+      closeLivePanel();
+      return liveMsg("مائیک یا کیمرہ کی اجازت درکار ہے: " + e.message);
+    }
+
+    const audioTrack = localStream.getAudioTracks()[0];
+    if (audioTrack) audioTrack.enabled = host;
+
+    showLiveVideo("local", localStream, "آپ");
+
+    await loadLiveParticipants();
+    await loadLiveMessages();
+
+    liveChannel = db.channel("mk-live-" + roomId + "-" + user.id)
+      .on("postgres_changes", {
+        event: "*",
+        schema: "public",
+        table: "mk_live_signals",
+        filter: "recipient_id=eq." + user.id
+      }, handleLiveSignal)
+      .on("postgres_changes", {
+        event: "*",
+        schema: "public",
+        table: "mk_live_messages",
+        filter: "room_id=eq." + roomId
+      }, loadLiveMessages)
+      .on("postgres_changes", {
+        event: "*",
+        schema: "public",
+        table: "mk_live_participants",
+        filter: "room_id=eq." + roomId
+      }, handleParticipantChange)
+      .on("postgres_changes", {
+        event: "UPDATE",
+        schema: "public",
+        table: "mk_live_rooms",
+        filter: "id=eq." + roomId
+      }, payload => {
+        if (payload.new.status === "ended") {
+          liveMsg("میزبان نے روم بند کر دیا ہے");
+          leaveLiveRoom(false);
+        }
+      })
+      .subscribe(async status => {
+        if (status === "SUBSCRIBED") {
+          await connectExistingParticipants();
+        }
+      });
+  }
+
+  function showLiveVideo(id, stream, label) {
+    const wrap = liveEl("mkLiveVideos");
+    if (!wrap) return;
+
+    let box = liveEl("mkLiveVideo-" + id);
+
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "mkLiveVideo-" + id;
+      box.style.cssText =
+        "background:#263449;border-radius:10px;overflow:hidden;padding:5px";
+
+      const video = document.createElement("video");
+      video.autoplay = true;
+      video.playsInline = true;
+      video.style.cssText = "width:100%;max-height:180px;object-fit:cover";
+      video.id = "mkLiveVideoElement-" + id;
+
+      const name = document.createElement("div");
+      name.textContent = label;
+
+      box.append(video, name);
+      wrap.appendChild(box);
+    }
+
+    const video = liveEl("mkLiveVideoElement-" + id);
+    if (video) {
+      video.srcObject = stream;
+      video.muted = id === "local";
+      video.play().catch(() => {});
+    }
+  }
+
+  async function connectExistingParticipants() {
+    const { data, error } = await db
+      .from("mk_live_participants")
+      .select("user_id")
+      .eq("room_id", roomId);
+
+    if (error) return;
+
+    for (const p of data || []) {
+      if (p.user_id === user.id) continue;
+
+      await sendLiveSignal(p.user_id, "hello", {});
+      if (user.id < p.user_id) {
+        await makeLiveOffer(p.user_id);
+      }
+    }
+  }
+
+  async function makePeer(id) {
+    if (peerConnections[id]) return peerConnections[id];
+
+    const pc = new RTCPeerConnection(STUN);
+    peerConnections[id] = pc;
+
+    if (localStream) {
+      localStream.getTracks().forEach(track => {
+        pc.addTrack(track, localStream);
+      });
+    }
+
+    pc.onicecandidate = e => {
+      if (e.candidate) {
+        sendLiveSignal(id, "ice", e.candidate.toJSON());
+      }
+    };
+
+    pc.ontrack = e => {
+      const stream = e.streams[0];
+      if (!stream) return;
+      remoteStreams[id] = stream;
+      showLiveVideo(id, stream, "MK Member");
+    };
+
+    pc.onconnectionstatechange = () => {
+      if (pc.connectionState === "failed" ||
+          pc.connectionState === "closed") {
+        removePeer(id);
+      }
+    };
+
+    return pc;
+  }
+
+  async function makeLiveOffer(id) {
+    const pc = await makePeer(id);
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+
+    await sendLiveSignal(id, "offer", {
+      type: offer.type,
+      sdp: offer.sdp
+    });
+  }
+
+  async function sendLiveSignal(recipient, type, payload) {
+    if (!roomId) return;
+
+    const { error } = await db.from("mk_live_signals").insert({
+      room_id: roomId,
+      sender_id: user.id,
+      recipient_id: recipient,
+      signal_type: type,
+      payload: payload
+    });
+
+    if (error) console.warn("MK signal:", error.message);
+  }
+
+  async function handleLiveSignal(event) {
+    const s = event.new;
+    if (!s || s.room_id !== roomId || s.sender_id === user.id) return;
+
+    const id = s.sender_id;
+
+    try {
+      if (s.signal_type === "hello") {
+        if (user.id < id) await makeLiveOffer(id);
+      }
+
+      if (s.signal_type === "offer") {
+        const pc = await makePeer(id);
+        await pc.setRemoteDescription(s.payload);
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+
+        await sendLiveSignal(id, "answer", {
+          type: answer.type,
+          sdp: answer.sdp
+        });
+      }
+
+      if (s.signal_type === "answer") {
+        const pc = peerConnections[id];
+        if (pc) await pc.setRemoteDescription(s.payload);
+      }
+
+      if (s.signal_type === "ice") {
+        const pc = await makePeer(id);
+        if (pc.remoteDescription) {
+          await pc.addIceCandidate(s.payload);
+        }
+      }
+
+    } catch (e) {
+      console.warn("MK WebRTC:", e);
+    }
+  }
+
+  async function loadLiveParticipants() {
+    if (!roomId) return;
+
+    const { data, error } = await db
+      .from("mk_live_participants")
+      .select("*")
+      .eq("room_id", roomId);
+
+    if (error) return;
+
+    const box = liveEl("mkLivePeople");
+    if (!box) return;
+
+    box.innerHTML = "";
+
+    (data || []).forEach(p => {
+      const row = document.createElement("div");
+      row.style.cssText = "padding:7px;border-bottom:1px solid #455";
+
+      const label = document.createElement("span");
+      label.textContent =
+        (p.role === "host" ? "👑 " : "👤 ") +
+        (p.user_id === user.id ? "آپ" : "MK Member") +
+        (p.hand_raised ? " ✋" : "") +
+        (p.mic_enabled ? " 🎙️" : "");
+
+      row.appendChild(label);
+
+      if (isHost && p.user_id !== user.id && p.hand_raised) {
+        const grant = document.createElement("button");
+        grant.textContent = "مائیک کی اجازت";
+        grant.style.cssText = "margin-left:8px;padding:6px";
+        grant.onclick = () => grantLiveMic(p.user_id);
+        row.appendChild(grant);
+      }
+
+      box.appendChild(row);
+    });
+
+    const count = document.createElement("p");
+    count.textContent = "ممبرز: " + data.length + "/15";
+    box.appendChild(count);
+  }
+
+  async function handleParticipantChange() {
+    await loadLiveParticipants();
+
+    const { data } = await db
+      .from("mk_live_participants")
+      .select("*")
+      .eq("room_id", roomId);
+
+    const me = (data || []).find(p => p.user_id === user.id);
+
+    if (me && localStream) {
+      const audio = localStream.getAudioTracks()[0];
+      if (audio && !isHost) audio.enabled = !!me.mic_enabled;
+    }
+  }
+
+  async function grantLiveMic(id) {
+    if (!isHost) return;
+
+    const { error } = await db
+      .from("mk_live_participants")
+      .update({
+        mic_enabled: true,
+        hand_raised: false
+      })
+      .eq("room_id", roomId)
+      .eq("user_id", id);
+
+    if (error) return liveMsg(error.message);
+
+    liveMsg("مائیک کی اجازت دے دی گئی");
+    await loadLiveParticipants();
+  }
+
+  async function raiseLiveHand() {
+    if (!roomId) return;
+
+    const { error } = await db
+      .from("mk_live_participants")
+      .update({ hand_raised: true })
+      .eq("room_id", roomId)
+      .eq("user_id", user.id);
+
+    if (error) liveMsg(error.message);
+    else liveMsg("ہاتھ اٹھا دیا گیا");
+  }
+
+  async function toggleLiveMic() {
+    if (!localStream) return;
+
+    const track = localStream.getAudioTracks()[0];
+    if (!track) return liveMsg("مائیک دستیاب نہیں");
+
+    if (!isHost) {
+      const { data } = await db
+        .from("mk_live_participants")
+        .select("mic_enabled")
+        .eq("room_id", roomId)
+        .eq("user_id", user.id)
+        .single();
+
+      if (!data || !data.mic_enabled) {
+        return liveMsg("پہلے ہاتھ اٹھائیں اور میزبان سے اجازت لیں");
+      }
+    }
+
+    track.enabled = !track.enabled;
+    liveMsg(track.enabled ? "مائیک آن" : "مائیک بند");
+  }
+
+  function toggleLiveCamera() {
+    if (!localStream) return;
+
+    const track = localStream.getVideoTracks()[0];
+    if (!track) return liveMsg("یہ آڈیو روم ہے یا کیمرہ دستیاب نہیں");
+
+    track.enabled = !track.enabled;
+    liveMsg(track.enabled ? "کیمرہ آن" : "کیمرہ بند");
+  }
+
+  async function sendLiveMessage() {
+    if (!roomId) return;
+
+    const input = liveEl("mkLiveMessage");
+    const message = input.value.trim();
+    if (!message) return;
+
+    const { error } = await db.from("mk_live_messages").insert({
+      room_id: roomId,
+      user_id: user.id,
+      message: message
+    });
+
+    if (error) return liveMsg(error.message);
+    input.value = "";
+    await loadLiveMessages();
+  }
+
+  async function loadLiveMessages() {
+    if (!roomId) return;
+
+    const { data, error } = await db
+      .from("mk_live_messages")
+      .select("*")
+      .eq("room_id", roomId)
+      .order("created_at", { ascending: true })
+      .limit(100);
+
+    if (error) return;
+
+    const box = liveEl("mkLiveChat");
+    if (!box) return;
+
+    box.replaceChildren();
+
+    (data || []).forEach(m => {
+      const line = document.createElement("p");
+      line.textContent =
+        (m.user_id === user.id ? "آپ: " : "MK Member: ") + m.message;
+      box.appendChild(line);
+    });
+
+    box.scrollTop = box.scrollHeight;
+  }
+
+  async function liveLike() {
+    if (!roomId) return;
+
+    const { error } = await db.from("mk_live_messages").insert({
+      room_id: roomId,
+      user_id: user.id,
+      message: "❤️ پسند"
+    });
+
+    if (error) liveMsg(error.message);
+    else await loadLiveMessages();
+  }
+
+  function removePeer(id) {
+    if (peerConnections[id]) {
+      peerConnections[id].close();
+      delete peerConnections[id];
+    }
+
+    delete remoteStreams[id];
+
+    const box = liveEl("mkLiveVideo-" + id);
+    if (box) box.remove();
+  }
+
+  async function leaveLiveRoom(removeParticipant = true) {
+    const oldRoom = roomId;
+
+    if (liveChannel) {
+      await db.removeChannel(liveChannel);
+      liveChannel = null;
+    }
+
+    Object.keys(peerConnections).forEach(removePeer);
+
+    if (localStream) {
+      localStream.getTracks().forEach(t => t.stop());
+      localStream = null;
+    }
+
+    if (removeParticipant && oldRoom && window.user) {
+      await db.from("mk_live_participants")
+        .delete()
+        .eq("room_id", oldRoom)
+        .eq("user_id", user.id);
+    }
+
+    roomId = null;
+    roomData = null;
+    liveStarted = false;
+    isHost = false;
+
+    closeLivePanel();
+  }
+
+  async function endLiveRoom() {
+    if (!isHost || !roomId) return;
+
+    if (!confirm("کیا آپ واقعی لائیو روم بند کرنا چاہتے ہیں؟")) return;
+
+    const { error } = await db
+      .from("mk_live_rooms")
+      .update({
+        status: "ended",
+        ended_at: new Date().toISOString()
+      })
+      .eq("id", roomId);
+
+    if (error) return liveMsg(error.message);
+
+    await leaveLiveRoom(false);
+    liveMsg("لائیو روم بند ہوگیا");
+  }
+
+  window.mkLiveCloseLobby = closeLivePanel;
+  window.mkLiveCreate = createLiveRoom;
+  window.mkLiveLeave = () => leaveLiveRoom(true);
+  window.mkLiveEnd = endLiveRoom;
+  window.mkLiveToggleMic = toggleLiveMic;
+  window.mkLiveToggleCamera = toggleLiveCamera;
+  window.mkLiveRaiseHand = raiseLiveHand;
+  window.mkLiveSendMessage = sendLiveMessage;
+  window.mkLiveLike = liveLike;
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", addLiveLauncher);
+  } else {
+    addLiveLauncher();
+  }
+
+  window.addEventListener("beforeunload", () => {
+    if (localStream) localStream.getTracks().forEach(t => t.stop());
+  });
+
+})();
+
 db.auth.getSession().then(async({data,error})=>{
  if(error){msg(error.message);return}
  if(data.session)await startApp(data.session.user);

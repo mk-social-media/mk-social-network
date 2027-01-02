@@ -1491,7 +1491,7 @@ function closeStory(){
   }
 
   async function createLiveRoom(type) {
-    if (!window.user) return liveMsg("پہلے Login کریں");
+    if (!user) return liveMsg("پہلے Login کریں");
 
     const title = prompt("لائیو روم کا نام لکھیں");
     if (!title || !title.trim()) return;

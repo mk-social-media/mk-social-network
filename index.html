@@ -469,7 +469,8 @@ function fillReferralCode(){
  }
 }
 window.addEventListener("DOMContentLoaded",fillReferralCode);
-async function signup(){
+  setTimeout(fillReferralCode,500);
+ async function signup(){
  const full_name=document.getElementById("fullname").value.trim();
  const username=document.getElementById("username").value.trim();
  const email=document.getElementById("email").value.trim();

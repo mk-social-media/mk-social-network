@@ -489,7 +489,7 @@ if(urlReferral&&!referral_code){
  const {data,error}=await db.auth.signUp({
   email,
   password,
-  options:{data:{full_name,username}}
+options:{data:{full_name,username,referral_code}}
  });
 
  if(error)return msg(error.message);

@@ -468,7 +468,10 @@ async function signup(){
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
  const referral_code=document.getElementById("referralCode")?.value.trim()||"";
-
+const urlReferral=new URLSearchParams(window.location.search).get("ref");
+if(urlReferral&&!referral_code){
+ document.getElementById("referralCode").value=urlReferral;
+}
  if(!full_name||!username||!email||!password)
   return msg("تمام خانے پُر کریں");
 

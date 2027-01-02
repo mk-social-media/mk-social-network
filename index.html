@@ -551,12 +551,22 @@ async function loadWorldMap(){
  if(!el||!mapEl)return;
 
  el.innerHTML='<div class="loading">Loading members...</div>';
+ mapEl.style.height="420px";
+ mapEl.style.width="100%";
 
  try{
-  if(!window.Globe){
+  if(!window.maplibregl){
+   if(!document.getElementById("maplibre-css")){
+    const css=document.createElement("link");
+    css.id="maplibre-css";
+    css.rel="stylesheet";
+    css.href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css";
+    document.head.appendChild(css);
+   }
+
    await new Promise((resolve,reject)=>{
     const script=document.createElement("script");
-    script.src="https://unpkg.com/globe.gl";
+    script.src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js";
     script.onload=resolve;
     script.onerror=reject;
     document.head.appendChild(script);
@@ -584,11 +594,89 @@ async function loadWorldMap(){
    `).join("");
   }
 
+  let map=window.mkWorldMapInstance;
+
+  if(!map){
+   mapEl.innerHTML="";
+
+   map=new maplibregl.Map({
+    container:mapEl,
+    style:"https://tiles.openfreemap.org/styles/liberty",
+    center:[46.6753,24.7136],
+    zoom:5,
+    pitch:60,
+    bearing:-20,
+    antialias:true
+   });
+
+   window.mkWorldMapInstance=map;
+
+   map.addControl(new maplibregl.NavigationControl({
+    visualizePitch:true
+   }),"top-right");
+
+   map.addControl(new maplibregl.FullscreenControl(),"top-right");
+
+   map.on("load",()=>{
+    try{
+     const layers=map.getStyle().layers||[];
+     let labelLayer=null;
+
+     for(const layer of layers){
+      if(layer.type==="symbol"){
+       labelLayer=layer.id;
+       break;
+      }
+     }
+
+     if(map.getSource("openmaptiles")){
+      map.addLayer({
+       id:"mk-3d-buildings",
+       source:"openmaptiles",
+       "source-layer":"building",
+       type:"fill-extrusion",
+       minzoom:13,
+       filter:["all",
+        ["!=" ,["get","render_height"],null],
+        [">",["to-number",["get","render_height"],0],0]
+       ],
+       paint:{
+        "fill-extrusion-color":"#9bb4c9",
+        "fill-extrusion-height":[
+         "interpolate",["linear"],["zoom"],
+         13,0,
+         16,["to-number",["get","render_height"],3]
+        ],
+        "fill-extrusion-base":[
+         "to-number",["get","render_min_height"],0
+        ],
+        "fill-extrusion-opacity":0.85
+       }
+      },labelLayer||undefined);
+     }
+    }catch(e){
+     console.log("3D buildings:",e);
+    }
+   });
+  }
+
+  if(!map.loaded()){
+   await new Promise(resolve=>map.once("load",resolve));
+  }
+
+  map.resize();
+
+  if(window.mkWorldMapMarkers){
+   window.mkWorldMapMarkers.forEach(marker=>marker.remove());
+  }
+  window.mkWorldMapMarkers=[];
+
   const points=[];
 
   for(const m of (data||[])){
    const city=(m.city||"").trim();
    const country=(m.country||"").trim();
+
    if(!city||!country)continue;
 
    const key="mk_geo_"+city+"_"+country;
@@ -615,8 +703,8 @@ async function loadWorldMap(){
     }
    }catch(e){}
 
-   if(!coords &&
-      city.toLowerCase()==="riyadh" &&
+   if(!coords&&
+      city.toLowerCase()==="riyadh"&&
       country.toLowerCase()==="saudi arabia"){
     coords=[24.7136,46.6753];
    }
@@ -632,62 +720,52 @@ async function loadWorldMap(){
    }
   }
 
-  let globe=window.mkWorldGlobeInstance;
+  for(const p of points){
+   const markerEl=document.createElement("div");
+   markerEl.style.width="15px";
+   markerEl.style.height="15px";
+   markerEl.style.borderRadius="50%";
+   markerEl.style.background="#00e5ff";
+   markerEl.style.border="3px solid white";
+   markerEl.style.boxShadow="0 0 12px #00e5ff";
+   markerEl.style.cursor="pointer";
 
-  if(!globe){
-   globe=Globe()(mapEl)
-    .backgroundColor("#050d20")
-    .globeImageUrl("https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg")
-    .bumpImageUrl("https://unpkg.com/three-globe/example/img/earth-topology.png")
-    .showAtmosphere(true)
-    .atmosphereColor("#4aa3ff")
-    .atmosphereAltitude(0.18)
-    .pointsData([])
-    .pointLat("lat")
-    .pointLng("lng")
-    .pointColor(()=>" #00e5ff".trim())
-    .pointAltitude(0.025)
-    .pointRadius(0.45)
-    .pointLabel(p=>`
-      <div style="background:#071629;color:white;padding:10px;border-radius:8px">
-       <b>${safe(p.name)}</b><br>
-       📍 ${safe(p.city)}, ${safe(p.country)}
-      </div>
-    `);
+   const popup=new maplibregl.Popup({
+    offset:15,
+    closeButton:true
+   }).setHTML(`
+    <div style="color:#111;padding:5px">
+     <strong>${safe(p.name)}</strong><br>
+     📍 ${safe(p.city)}, ${safe(p.country)}
+    </div>
+   `);
 
-   window.mkWorldGlobeInstance=globe;
+   const marker=new maplibregl.Marker({
+    element:markerEl
+   })
+    .setLngLat([p.lng,p.lat])
+    .setPopup(popup)
+    .addTo(map);
 
-   globe.controls().autoRotate=true;
-   globe.controls().autoRotateSpeed=0.45;
-   globe.controls().enableZoom=true;
+   window.mkWorldMapMarkers.push(marker);
+  }
 
-   globe.pointOfView({
-    lat:24.7136,
-    lng:46.6753,
-    altitude:2.5
+  if(points.length){
+   const bounds=new maplibregl.LngLatBounds();
+
+   points.forEach(p=>bounds.extend([p.lng,p.lat]));
+
+   map.fitBounds(bounds,{
+    padding:60,
+    maxZoom:5,
+    duration:1000
    });
   }
 
-  globe.pointsData(points);
+  setTimeout(()=>map.resize(),500);
+  setTimeout(()=>map.resize(),1200);
 
-  const resizeGlobe=()=>{
-   const w=mapEl.clientWidth;
-   if(w>0){
-    globe.width(w);
-    globe.height(420);
-   }
-  };
-
-  resizeGlobe();
-  setTimeout(resizeGlobe,500);
-  setTimeout(resizeGlobe,1200);
-
-  if(!window.mkWorldGlobeResizeHandler){
-   window.mkWorldGlobeResizeHandler=resizeGlobe;
-   window.addEventListener("resize",resizeGlobe);
-  }
-
-  if(!points.length && data && data.length){
+  if(!points.length&&data&&data.length){
    el.innerHTML+='<p class="muted">Location coordinates are not available yet.</p>';
   }
 

@@ -1784,45 +1784,68 @@ function closeStory(){
     if (error) console.warn("MK signal:", error.message);
   }
 
-  async function handleLiveSignal(event) {
-    const s = event.new;
-    if (!s || s.room_id !== roomId || s.sender_id === user.id) return;
+   async function handleLiveSignal(event) {
+  const s = event.new;
+  if (!s || s.room_id !== roomId || s.sender_id === user.id) return;
 
-    const id = s.sender_id;
+  const id = s.sender_id;
 
-    try {
-      if (s.signal_type === "hello") {
-        if (user.id < id) await makeLiveOffer(id);
-      }
-
-      if (s.signal_type === "offer") {
-        const pc = await makePeer(id);
-        await pc.setRemoteDescription(s.payload);
-        const answer = await pc.createAnswer();
-        await pc.setLocalDescription(answer);
-
-        await sendLiveSignal(id, "answer", {
-          type: answer.type,
-          sdp: answer.sdp
-        });
-      }
-
-      if (s.signal_type === "answer") {
-        const pc = peerConnections[id];
-        if (pc) await pc.setRemoteDescription(s.payload);
-      }
-
-      if (s.signal_type === "ice") {
-        const pc = await makePeer(id);
-        if (pc.remoteDescription) {
-          await pc.addIceCandidate(s.payload);
-        }
-      }
-
-    } catch (e) {
-      console.warn("MK WebRTC:", e);
+  try {
+    if (s.signal_type === "hello") {
+      if (user.id < id) await makeLiveOffer(id);
     }
+
+    if (s.signal_type === "offer") {
+      const pc = await makePeer(id);
+
+      await pc.setRemoteDescription(s.payload);
+
+      const queued = pendingIceCandidates[id] || [];
+      for (const candidate of queued) {
+        await pc.addIceCandidate(candidate);
+      }
+      delete pendingIceCandidates[id];
+
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+
+      await sendLiveSignal(id, "answer", {
+        type: answer.type,
+        sdp: answer.sdp
+      });
+    }
+
+    if (s.signal_type === "answer") {
+      const pc = peerConnections[id];
+
+      if (pc) {
+        await pc.setRemoteDescription(s.payload);
+
+        const queued = pendingIceCandidates[id] || [];
+        for (const candidate of queued) {
+          await pc.addIceCandidate(candidate);
+        }
+        delete pendingIceCandidates[id];
+      }
+    }
+
+    if (s.signal_type === "ice") {
+      const pc = await makePeer(id);
+
+      if (pc.remoteDescription) {
+        await pc.addIceCandidate(s.payload);
+      } else {
+        if (!pendingIceCandidates[id]) {
+          pendingIceCandidates[id] = [];
+        }
+        pendingIceCandidates[id].push(s.payload);
+      }
+    }
+
+  } catch (e) {
+    console.warn("MK WebRTC:", e);
   }
+   }
 
   async function loadLiveParticipants() {
     if (!roomId) return;

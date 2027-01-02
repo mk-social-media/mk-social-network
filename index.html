@@ -1417,7 +1417,7 @@ function closeStory(){
   }
 
   async function openLiveLobby() {
-    if (!window.user) return liveMsg("پہلے Login کریں");
+  if (!user) return liveMsg("پہلے Login کریں");
 
     livePanel(`
       <div style="display:flex;justify-content:space-between">

@@ -258,9 +258,10 @@ header{height:55px;padding:0 10px}
       </div>
       <div class="card"><div class="card-title">My Posts</div><div id="myPosts"></div></div>
     </section>
+ 
 <section id="page-worldmap" class="hidden">
   <div class="card">
-    <div class="card-title">🌍 MK World Map</div>
+    <div class="card-title">🌍 MK World Map 3D</div>
     <p>Share your location with MK members.</p>
 
     <label>Your City</label>
@@ -269,18 +270,23 @@ header{height:55px;padding:0 10px}
     <label>Your Country</label>
     <input type="text" id="mapCountry" placeholder="Enter your country">
 
-    <button class="primary" onclick="saveMapLocation()">Save My Location</button>
+    <button class="primary" onclick="saveMapLocation()">
+      Save My Location
+    </button>
 
     <div id="mapMessage"></div>
   </div>
 
   <div class="card">
     <div class="card-title">🌎 Members Around the World</div>
-    <div id="mkWorldMap" style="height:400px;width:100%;border-radius:12px;margin-bottom:15px;"></div>
+
+    <div id="mkWorldGlobe"
+      style="height:420px;width:100%;border-radius:12px;overflow:hidden;background:#050d20;">
+    </div>
+
     <div id="worldMapContent">Loading members...</div>
   </div>
 </section>
-    
 
 <section id="page-about" class="hidden">
   <div class="card">

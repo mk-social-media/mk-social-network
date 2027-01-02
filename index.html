@@ -451,61 +451,149 @@ function showApp(){
  loadHome();
  loadSuggestions();
 }
+function getMKDeviceId(){
+ let id=localStorage.getItem("mk_device_id");
+ if(!id){
+  id="MK-"+crypto.randomUUID();
+  localStorage.setItem("mk_device_id",id);
+ }
+ return id;
+}
+
 async function signup(){
  const full_name=document.getElementById("fullname").value.trim();
  const username=document.getElementById("username").value.trim();
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
- if(!full_name||!username||!email||!password)return msg("تمام خانے پُر کریں");
- if(password.length<6)return msg("Password کم از کم 6 حروف کا ہونا چاہیے");
- const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name,username}}});
+ const referral_code=document.getElementById("referralCode")?.value.trim()||"";
+
+ if(!full_name||!username||!email||!password)
+  return msg("تمام خانے پُر کریں");
+
+ if(password.length<6)
+  return msg("Password کم از کم 6 حروف کا ہونا چاہیے");
+
+ localStorage.setItem("mk_pending_referral",referral_code);
+ localStorage.setItem("mk_pending_name",full_name);
+ localStorage.setItem("mk_pending_username",username);
+
+ const {data,error}=await db.auth.signUp({
+  email,
+  password,
+  options:{data:{full_name,username}}
+ });
+
  if(error)return msg(error.message);
+
  if(data.user){
-  const {error:pe}=await db.from("profiles").upsert({id:data.user.id,full_name,username});
-  if(pe)msg("Account بنا، لیکن profile محفوظ نہیں ہوئی: "+pe.message);
-  else msg("Account بن گیا۔ اگر email confirmation مانگے تو ای میل چیک کریں۔");
+  if(data.session){
+   user=data.user;
+   await ensureProfile();
+   if(profile)showApp();
+  }else{
+   msg("Account بن گیا۔ اپنی ای میل کی تصدیق کریں، پھر Login کریں۔");
+  }
  }
 }
+
 async function login(){
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
- if(!email||!password)return msg("Email اور password لکھیں");
+
+ if(!email||!password)
+  return msg("Email اور password لکھیں");
+
  const {data,error}=await db.auth.signInWithPassword({email,password});
+
  if(error)return msg(error.message);
+
  await startApp(data.user);
 }
+
 async function resetPassword(){
  const email=document.getElementById("email").value.trim();
+
  if(!email)return msg("پہلے ای میل لکھیں");
+
  const {error}=await db.auth.resetPasswordForEmail(email);
+
  msg(error?error.message:"Password reset email بھیج دی گئی ہے");
 }
+
 async function logout(){
  closeMenu();
  await db.auth.signOut();
- user=null;profile=null;profileCache.clear();
+ user=null;
+ profile=null;
+ profileCache.clear();
  location.reload();
 }
+
 async function startApp(u){
  if(user?.id===u.id&&profile)return;
  user=u;
  await ensureProfile();
  if(profile)showApp();
 }
+
 async function ensureProfile(){
- let {data,error}=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();
- if(error){msg(error.message);return}
- if(!data){
-  const meta=user.user_metadata||{};
-  const {data:newProfile,error:e}=await db.from("profiles").insert({
-   id:user.id,full_name:meta.full_name||user.email?.split("@")[0]||"Member",
-   username:meta.username||("user"+user.id.slice(0,8))
-  }).select().single();
-  if(e){msg(e.message);return}
-  data=newProfile;
+ const meta=user.user_metadata||{};
+
+ const full_name=
+  localStorage.getItem("mk_pending_name")||
+  meta.full_name||
+  user.email?.split("@")[0]||
+  "Member";
+
+ const username=
+  localStorage.getItem("mk_pending_username")||
+  meta.username||
+  ("user"+user.id.slice(0,8));
+
+ const device_id=getMKDeviceId();
+
+ const referral_code=
+  localStorage.getItem("mk_pending_referral")||null;
+
+ const {data,error}=await db.rpc("register_mk_member",{
+  p_full_name:full_name,
+  p_username:username,
+  p_device_id:device_id,
+  p_referral_code:referral_code
+ });
+
+ if(error){
+  msg(error.message);
+  return;
  }
- profile=data;
- profileCache.set(user.id,data);
+
+ if(!data?.success){
+  msg(data?.message||"Profile محفوظ نہیں ہوئی");
+  return;
+ }
+
+ localStorage.removeItem("mk_pending_referral");
+ localStorage.removeItem("mk_pending_name");
+ localStorage.removeItem("mk_pending_username");
+
+ const {data:profileData,error:profileError}=await db
+  .from("profiles")
+  .select("*")
+  .eq("id",user.id)
+  .maybeSingle();
+
+ if(profileError){
+  msg(profileError.message);
+  return;
+ }
+
+ if(!profileData){
+  msg("Profile نہیں ملی");
+  return;
+ }
+
+ profile=profileData;
+ profileCache.set(user.id,profileData);
 }
 async function uploadFile(file){
  if(!file)return null;

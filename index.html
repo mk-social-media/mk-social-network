@@ -475,10 +475,7 @@ if(urlReferral&&!referral_code){
  document.getElementById("referralCode").value=urlReferral;
  referral_code=urlReferral;
 }
-const urlReferral=new URLSearchParams(window.location.search).get("ref");
-if(urlReferral&&!referral_code){
- document.getElementById("referralCode").value=urlReferral;
-}
+
  if(!full_name||!username||!email||!password)
   return msg("تمام خانے پُر کریں");
 

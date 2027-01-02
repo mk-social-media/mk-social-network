@@ -1349,6 +1349,7 @@ function closeStory(){
   let localStream = null;
   let liveChannel = null;
   let peerConnections = {};
+  let pendingIceCandidates = {};
   let remoteStreams = {};
   let liveStarted = false;
   let isHost = false;

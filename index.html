@@ -596,6 +596,21 @@ async function ensureProfile(){
  profile=profileData;
  profileCache.set(user.id,profileData);
 }
+  function getMyVIPInfo(){
+ if(!profile)return;
+
+ const el=document.getElementById("myVIPInfo");
+ if(!el)return;
+
+ el.innerHTML=`
+  <div class="card">
+   <h3>🏆 My VIP Status</h3>
+   <p>Referral Code: <b>${profile.referral_code||"Not available"}</b></p>
+   <p>Total Referrals: <b>${profile.referral_count||0}</b></p>
+   <p>VIP Level: <b>${profile.vip_level||"Normal"}</b></p>
+  </div>
+ `;
+  }
 async function uploadFile(file){
  if(!file)return null;
  const ext=file.name.split(".").pop().replace(/[^a-zA-Z0-9]/g,"")||"file";

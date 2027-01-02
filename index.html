@@ -461,7 +461,14 @@ function getMKDeviceId(){
  }
  return id;
 }
-
+function fillReferralCode(){
+ const code=new URLSearchParams(window.location.search).get("ref");
+ const input=document.getElementById("referralCode");
+ if(code&&input){
+  input.value=code;
+ }
+}
+window.addEventListener("DOMContentLoaded",fillReferralCode);
 async function signup(){
  const full_name=document.getElementById("fullname").value.trim();
  const username=document.getElementById("username").value.trim();

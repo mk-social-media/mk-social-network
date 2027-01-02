@@ -1725,38 +1725,48 @@ function closeStory(){
   }
 
   async function makePeer(id) {
-    if (peerConnections[id]) return peerConnections[id];
+  if (peerConnections[id]) return peerConnections[id];
 
-    const pc = new RTCPeerConnection(STUN);
-    peerConnections[id] = pc;
+  const pc = new RTCPeerConnection(STUN);
+  peerConnections[id] = pc;
 
-    if (localStream) {
-      localStream.getTracks().forEach(track => {
-        pc.addTrack(track, localStream);
-      });
+  if (localStream) {
+    localStream.getTracks().forEach(track => {
+      pc.addTrack(track, localStream);
+    });
+  }
+
+  pc.onicecandidate = e => {
+    if (e.candidate) {
+      sendLiveSignal(id, "ice", e.candidate.toJSON());
+    }
+  };
+
+  pc.ontrack = e => {
+    let stream = e.streams[0];
+
+    if (!stream) {
+      stream = remoteStreams[id] || new MediaStream();
+      if (!remoteStreams[id]) remoteStreams[id] = stream;
+      if (!stream.getTracks().some(t => t.id === e.track.id)) {
+        stream.addTrack(e.track);
+      }
     }
 
-    pc.onicecandidate = e => {
-      if (e.candidate) {
-        sendLiveSignal(id, "ice", e.candidate.toJSON());
-      }
-    };
+    remoteStreams[id] = stream;
+    showLiveVideo(id, stream, "MK Member");
+  };
 
-    pc.ontrack = e => {
-      const stream = e.streams[0];
-      if (!stream) return;
-      remoteStreams[id] = stream;
-      showLiveVideo(id, stream, "MK Member");
-    };
+  pc.onconnectionstatechange = () => {
+    console.log("MK Live connection:", id, pc.connectionState);
 
-    pc.onconnectionstatechange = () => {
-      if (pc.connectionState === "failed" ||
-          pc.connectionState === "closed") {
-        removePeer(id);
-      }
-    };
+    if (pc.connectionState === "failed" ||
+        pc.connectionState === "closed") {
+      removePeer(id);
+    }
+  };
 
-    return pc;
+  return pc;
   }
 
   async function makeLiveOffer(id) {

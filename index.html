@@ -509,17 +509,22 @@ if(urlReferral&&!referral_code){
 }
 
 async function login(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
+ try{
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
 
- if(!email||!password)
-  return msg("Email اور password لکھیں");
+  if(!email||!password)
+   return msg("Email اور password لکھیں");
 
- const {data,error}=await db.auth.signInWithPassword({email,password});
+  const {data,error}=await db.auth.signInWithPassword({email,password});
 
- if(error)return msg(error.message);
+  if(error)return msg(error.message);
 
- await startApp(data.user);
+  await startApp(data.user);
+
+ }catch(e){
+  msg("Login Error: "+e.message);
+ }
 }
 
 async function resetPassword(){

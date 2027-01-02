@@ -618,12 +618,33 @@ async function ensureProfile(){
  el.innerHTML=`
   <div class="card">
    <h3>🏆 My VIP Status</h3>
-   <p>Referral Code: <b>${profile.referral_code||"Not available"}</b></p>
+   <p>Referral Code: <b id="myReferralCode">${profile.referral_code||"Not available"}</b></p>
    <p>Total Referrals: <b>${profile.referral_count||0}</b></p>
    <p>VIP Level: <b>${profile.vip_level||"Normal"}</b></p>
+   <button class="primary" onclick="copyReferralLink()">📋 Copy Referral Link</button>
   </div>
  `;
   }
+
+async function copyReferralLink(){
+ const code=profile?.referral_code;
+ if(!code)return msg("Referral Code نہیں ملا");
+
+ const link=window.location.origin+window.location.pathname+"?ref="+encodeURIComponent(code);
+
+ try{
+  await navigator.clipboard.writeText(link);
+  msg("Referral Link کاپی ہو گیا!");
+ }catch(e){
+  const box=document.createElement("textarea");
+  box.value=link;
+  document.body.appendChild(box);
+  box.select();
+  document.execCommand("copy");
+  box.remove();
+  msg("Referral Link کاپی ہو گیا!");
+ }
+}
 async function uploadFile(file){
  if(!file)return null;
  const ext=file.name.split(".").pop().replace(/[^a-zA-Z0-9]/g,"")||"file";
